@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Asesorias.Maui.Views.LoginView"
+             Title="LoginView"   BackgroundColor="{StaticResource Background}">
+
+    <ScrollView>
+        <VerticalStackLayout VerticalOptions="Center" Margin="24,40,24,40" Spacing="24">
+
+            <!-- HEADER -->
+            <VerticalStackLayout Spacing="8" HorizontalOptions="Center">
+                <Label Text="Bienvenido a Soft Academia" FontSize="24" FontAttributes="Bold" HorizontalTextAlignment="Center" />
+                <Label Text="Ingresa con tu matrícula para continuar." FontSize="14" TextColor="{StaticResource TextSecondary}" HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+
+            <!-- FORMULARIO (Tarjeta Neumórfica) -->
+            <Border BackgroundColor="{StaticResource Surface}" 
+                    Stroke="{StaticResource Border}" 
+                    StrokeThickness="1" 
+                    StrokeShape="RoundRectangle 20" 
+                    Padding="24">
+                <Border.Shadow>
+                    <Shadow Brush="#D9DCE2" Offset="6,6" Radius="12" Opacity="0.5" />
+                </Border.Shadow>
+
+                <VerticalStackLayout Spacing="16">
+
+                    <!-- Matrícula -->
+                    <VerticalStackLayout>
+                        <Label Text="Matrícula" Style="{StaticResource FormLabel}" />
+                        <Border Style="{StaticResource InputContainer}">
+                            <Entry Placeholder="Ej. 12345678" 
+                                   Text="{Binding LoginMatricula}"
+                                   Keyboard="Text" 
+                                   FontSize="14" 
+                                   TextColor="{StaticResource TextPrimary}" 
+                                   PlaceholderColor="{StaticResource Disabled}" />
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <!-- Contraseña -->
+                    <VerticalStackLayout>
+                        <Label Text="Contraseña" Style="{StaticResource FormLabel}" />
+                        <Border Style="{StaticResource InputContainer}">
+                            <Entry Placeholder="••••••••" 
+                                   Text="{Binding LoginPassword}"
+                                   IsPassword="True" 
+                                   FontSize="14" 
+                                   TextColor="{StaticResource TextPrimary}" 
+                                   PlaceholderColor="{StaticResource Disabled}" />
+                        </Border>
+                    </VerticalStackLayout>
+                    <Label Text="{Binding Error}" 
+       TextColor="Red" 
+       IsVisible="{Binding HasError}" 
+       HorizontalTextAlignment="Center" />
+                    <!-- Botón Iniciar Sesión -->
+                    <Button Text="Iniciar Sesión" 
+                            Command="{Binding LoginCommand}"
+                            Style="{StaticResource PrimaryButton}" 
+                            HeightRequest="48" 
+                            CornerRadius="10" 
+                            Margin="0,10,0,0" />
+
+                    <!-- Botón Olvidé Contraseña -->
+
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- LINK A REGISTRO -->
+            <HorizontalStackLayout HorizontalOptions="Center" Spacing="4">
+                <Label Text="¿No tienes cuenta?" FontSize="14" TextColor="{StaticResource TextSecondary}" VerticalOptions="Center" />
+                <Button Text="Regístrate aquí" 
+                        BackgroundColor="Transparent" 
+                        TextColor="{StaticResource Primary}" 
+                        FontAttributes="Bold" 
+                        FontSize="14" 
+                        Padding="0"
+                        Command="{Binding GoToRegisterCommand}" />
+            </HorizontalStackLayout>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Asesorias.Maui.Views.Main"
+             Title="Main"
+             BackgroundColor="{StaticResource Background}">
+
+    <!-- Grid Raíz que contiene la Vista Principal y el Modal -->
+    <Grid>
+
+        <!-- ========================================== -->
+        <!-- 1. VISTA PRINCIPAL (Fondo)                 -->
+        <!-- ========================================== -->
+        <Grid RowDefinitions="Auto,Auto,*,Auto">
+            <!-- HEADER -->
+            <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="16,24,16,0">
+                <Label Text="Bienvenido Jared!"
+                       FontSize="28"
+                       FontAttributes="Bold"
+                       VerticalOptions="Center" />
+
+                <!-- Emoji -->
+                <Border Grid.Column="1" WidthRequest="56" HeightRequest="56"
+                        StrokeShape="RoundRectangle 28"
+                        BackgroundColor="{StaticResource Surface}"
+                        Stroke="{StaticResource Border}"
+                        StrokeThickness="1"
+                        VerticalOptions="Center">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnEmojiTapped" />
+                    </Border.GestureRecognizers>
+                    <Label Text="😂" FontSize="30" HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
+            </Grid>
+
+            <!-- FILTROS -->
+            <HorizontalStackLayout Grid.Row="1" Margin="16,16,16,0" Spacing="8" VerticalOptions="Center">
+                <Label Text="Ordenar por:" FontSize="12" TextColor="{StaticResource TextSecondary}" VerticalOptions="Center" />
+
+                <Border Style="{StaticResource FilterContainer}" WidthRequest="125">
+                    <DatePicker Style="{StaticResource FilterDatePicker}" />
+                </Border>
+
+                <Border Style="{StaticResource FilterContainer}" WidthRequest="130">
+                    <Picker Style="{StaticResource FilterPicker}" Title="Materia">
+                        <Picker.ItemsSource>
+                            <x:Array Type="{x:Type x:String}">
+                                <x:String>Cálculo Integral</x:String>
+                                <x:String>POO</x:String>
+                                <x:String>Física</x:String>
+                            </x:Array>
+                        </Picker.ItemsSource>
+                    </Picker>
+                </Border>
+            </HorizontalStackLayout>
+
+            <!-- LISTA DE ASESORÍAS -->
+            <ScrollView Grid.Row="2" Margin="16,12,16,0">
+                <VerticalStackLayout Spacing="12">
+
+                    <!-- TARJETA (Al tocarla, abre el modal) -->
+                    <Border BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource Border}" StrokeThickness="1" StrokeShape="RoundRectangle 16" Padding="16">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnCardTapped" />
+                        </Border.GestureRecognizers>
+                        <Border.Shadow>
+                            <Shadow Brush="#D9DCE2" Offset="6,6" Radius="12" Opacity="0.55" />
+                        </Border.Shadow>
+
+                        <Grid RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="6">
+                            <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+                                <HorizontalStackLayout Spacing="8">
+                                    <Label Text="19 noviembre" FontSize="12" TextColor="{StaticResource TextSecondary}" />
+                                    <Label Text="🕒 15:00 pm" FontSize="12" TextColor="{StaticResource TextSecondary}" />
+                                </HorizontalStackLayout>
+                                <HorizontalStackLayout Grid.Column="1" Spacing="6">
+                                    <BoxView WidthRequest="8" HeightRequest="8" CornerRadius="4" Color="{StaticResource Warning}" VerticalOptions="Center" />
+                                    <Label Text="Almost out" FontSize="12" TextColor="{StaticResource Warning}" />
+                                </HorizontalStackLayout>
+                            </Grid>
+                            <Label Grid.Row="1" Text="Calculo Integral" FontSize="20" FontAttributes="Bold" />
+                            <Label Grid.Row="2" Text="-Frida Aranda Perez-" FontSize="13" TextColor="{StaticResource TextSecondary}" />
+                            <Grid Grid.Row="3" ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="0,4,0,0">
+                                <Grid RowDefinitions="Auto,Auto">
+                                    <Label Grid.Row="0" Text="8/10" FontSize="12" TextColor="{StaticResource TextSecondary}" HorizontalOptions="End" />
+                                    <ProgressBar Grid.Row="1" Progress="0.8" ProgressColor="{StaticResource TextPrimary}" BackgroundColor="{StaticResource Border}" HeightRequest="4" VerticalOptions="Center" />
+                                </Grid>
+                                <Button Grid.Column="1" Text="Inscribirse" Style="{StaticResource PrimaryButton}" />
+                            </Grid>
+                        </Grid>
+                    </Border>
+                </VerticalStackLayout>
+            </ScrollView>
+
+            <!-- BOTTOM NAV (Se queda fija aquí afuera del modal) -->
+            <Border Grid.Row="3"
+                    BackgroundColor="#F4F5F7"
+                    Stroke="{StaticResource Border}"
+                    StrokeThickness="1"
+                    StrokeShape="Rectangle"
+                    Padding="16,10">
+                <Grid ColumnDefinitions="*,Auto,*" VerticalOptions="Center">
+                    <Label Text="Mis asesorías" Style="{StaticResource BottomNavLabel}" />
+                    <Border Grid.Column="1" Style="{StaticResource ActiveTabStyle}">
+                        <Border.Shadow>
+                            <Shadow Brush="#D9DCE2" Offset="4,4" Radius="10" Opacity="0.5" />
+                        </Border.Shadow>
+                        <Label Text="🏠" FontSize="24" HorizontalOptions="Center" VerticalOptions="Center" />
+                    </Border>
+                    <Label Grid.Column="2" Text="Mi agenda" Style="{StaticResource BottomNavLabel}" />
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- ========================================== -->
+        <!-- 2. MENÚ DESPLEGABLE DEL EMOJI              -->
+        <!-- ========================================== -->
+        <Grid x:Name="MenuOverlay" IsVisible="False" ZIndex="99">
+            <BoxView Color="Transparent">
+                <BoxView.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnOverlayTapped" />
+                </BoxView.GestureRecognizers>
+            </BoxView>
+            <Border BackgroundColor="{StaticResource Surface}"
+                    Stroke="{StaticResource Border}"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 12"
+                    Padding="16,10"
+                    HorizontalOptions="End"
+                    VerticalOptions="Start"
+                    WidthRequest="120"
+                    Margin="0,90,16,0">
+                <Border.Shadow>
+                    <Shadow Brush="#D9DCE2" Offset="0,4" Radius="8" Opacity="0.5" />
+                </Border.Shadow>
+                <Button Text="Log out" BackgroundColor="Transparent" TextColor="{StaticResource TextPrimary}" FontSize="14" FontAttributes="Bold" HorizontalOptions="Center" />
+            </Border>
+        </Grid>
+
+        <!-- ========================================== -->
+        <!-- 3. MODAL DE DETALLE (Flota sobre todo)     -->
+        <!-- ========================================== -->
+        <Grid x:Name="ModalOverlay" IsVisible="False" ZIndex="100">
+
+            <!-- Fondo gris semitransparente para cerrar al tocar -->
+            <BoxView Color="#80000000">
+                <BoxView.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnModalBackgroundTapped" />
+                </BoxView.GestureRecognizers>
+            </BoxView>
+
+            <!-- Tarjeta del Modal (Ajustada al contenido) -->
+            <Border VerticalOptions="Center" 
+                    HorizontalOptions="Center"
+                    Margin="20, 40, 20, 40"
+                    BackgroundColor="{StaticResource Surface}"
+                    Stroke="{StaticResource TextPrimary}"
+                    StrokeThickness="1.5"
+                    StrokeShape="RoundRectangle 16"
+                    Padding="20">
+
+                <!-- Se eliminó el ScrollView para que el Border se ajuste al contenido -->
+                <VerticalStackLayout Spacing="16" VerticalOptions="Center">
+
+                    <!-- TÍTULOS -->
+                    <VerticalStackLayout Spacing="2" HorizontalOptions="Center">
+                        <Label Text="Calculo Integral" FontSize="26" FontAttributes="Bold" HorizontalTextAlignment="Center" />
+                        <Label Text="-Frida Aranda Perez-" FontSize="12" TextColor="{StaticResource TextPrimary}" HorizontalTextAlignment="Center" />
+                    </VerticalStackLayout>
+
+                    <!-- FECHA Y HORA -->
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,10,0,0">
+                        <Label Text="19 noviembre" FontSize="16" TextColor="{StaticResource TextPrimary}" VerticalOptions="Center" />
+                        <Label Grid.Column="1" Text="15:00 pm" FontSize="16" TextColor="{StaticResource TextPrimary}" VerticalOptions="Center" />
+                    </Grid>
+
+                    <!-- LUGAR -->
+                    <Label Text="Laboratorio CCA3" FontSize="15" HorizontalTextAlignment="Center" Margin="0,4,0,0" />
+
+                    <!-- DESCRIPCIÓN -->
+                    <Label Text="Lorem ipsum dolor sit amet, consectetur adipiscing elit. Morbi vitae viverra augue, eget laoreet arcu. Duis euismod sem nisl, eu facilisis augue vestibulum ut. Nullam dui lorem, convallis et iaculis id, placerat a ante. Cras sed convallis metus. Integer mollis magna orci, in dignissim ex interdum sed. Curabitur consequat mollis dolor" 
+                           FontSize="12" TextColor="{StaticResource TextPrimary}" HorizontalTextAlignment="Center" Margin="0,10,0,0" />
+
+                    <!-- CUPOS Y PROGRESO -->
+                    <VerticalStackLayout Spacing="6" Margin="0,10,0,0">
+                        <Label Text="8/10 cupos" FontSize="14" HorizontalOptions="End" />
+                        <Border HeightRequest="10" BackgroundColor="{StaticResource TextSecondary}" StrokeThickness="0" StrokeShape="RoundRectangle 5">
+                            <Grid ColumnDefinitions="8*,2*">
+                                <BoxView Grid.Column="0" BackgroundColor="{StaticResource TextPrimary}" CornerRadius="5" />
+                            </Grid>
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <!-- BOTÓN INSCRIBIRSE -->
+                    <Button Text="Inscribirse" Style="{StaticResource PrimaryButton}" HeightRequest="50" CornerRadius="8" Margin="0,15,0,0" />
+
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
+
+    </Grid>
+</ContentPage>

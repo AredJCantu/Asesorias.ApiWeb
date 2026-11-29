@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Asesorias.Maui.Views.SignInView"
+             Title="SignInView"  BackgroundColor="{StaticResource Background}">
+
+    <ScrollView>
+        <VerticalStackLayout VerticalOptions="Center" Margin="24,40,24,40" Spacing="24">
+
+            <!-- HEADER -->
+            <VerticalStackLayout Spacing="8" HorizontalOptions="Center">
+                <Label Text="Crear cuenta" FontSize="28" FontAttributes="Bold" HorizontalTextAlignment="Center" />
+                <Label Text="Regístrate para empezar a aprender." FontSize="14" TextColor="{StaticResource TextSecondary}" HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+
+            <!-- FORMULARIO (Tarjeta Neumórfica) -->
+            <Border BackgroundColor="{StaticResource Surface}" 
+                    Stroke="{StaticResource Border}" 
+                    StrokeThickness="1" 
+                    StrokeShape="RoundRectangle 20" 
+                    Padding="24">
+                <Border.Shadow>
+                    <Shadow Brush="#D9DCE2" Offset="6,6" Radius="12" Opacity="0.5" />
+                </Border.Shadow>
+
+                <VerticalStackLayout Spacing="16">
+
+                    <!-- Nombre -->
+                    <VerticalStackLayout>
+                        <Label Text="Nombre" Style="{StaticResource FormLabel}" />
+                        <Border Style="{StaticResource InputContainer}">
+                            <Entry Placeholder="Ej. Jared Abisai" 
+                                   Keyboard="Text" 
+                                   Text="{Binding RegisterNombre}"
+                                   FontSize="14" 
+                                   TextColor="{StaticResource TextPrimary}" 
+                                   PlaceholderColor="{StaticResource Disabled}" />
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <!-- Matrícula -->
+                    <VerticalStackLayout>
+                        <Label Text="Matrícula" Style="{StaticResource FormLabel}" />
+                        <Border Style="{StaticResource InputContainer}">
+                            <Entry Placeholder="Ej. 12345678" 
+                                   Keyboard="Text" 
+                                   Text="{Binding RegisterMatricula}"
+                                   FontSize="14" 
+                                   TextColor="{StaticResource TextPrimary}" 
+                                   PlaceholderColor="{StaticResource Disabled}" />
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <!-- Contraseña -->
+                    <VerticalStackLayout>
+                        <Label Text="Contraseña" Style="{StaticResource FormLabel}" />
+                        <Border Style="{StaticResource InputContainer}">
+                            <Entry Placeholder="••••••••" 
+                                   IsPassword="True" 
+                                   Text="{Binding RegisterPassword}"
+                                   FontSize="14" 
+                                   TextColor="{StaticResource TextPrimary}" 
+                                   PlaceholderColor="{StaticResource Disabled}" />
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <!-- Confirmar Contraseña -->
+                    <VerticalStackLayout>
+                        <Label Text="Confirmar contraseña" Style="{StaticResource FormLabel}" />
+                        <Border Style="{StaticResource InputContainer}">
+                            <Entry Placeholder="••••••••" 
+                                   IsPassword="True" 
+                                   FontSize="14" 
+                                   Text="{Binding RegisterConfirmPassword}"
+                                   TextColor="{StaticResource TextPrimary}" 
+                                   PlaceholderColor="{StaticResource Disabled}" />
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <!-- Botón Registrarse -->
+                    <Button Text="Registrarse" 
+                            Style="{StaticResource PrimaryButton}" 
+                            HeightRequest="48" 
+                            Command="{Binding RegisterCommand}"
+                            CornerRadius="10" 
+                            Margin="0,10,0,0" />
+
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- LINK A LOGIN -->
+            <HorizontalStackLayout HorizontalOptions="Center" Spacing="4">
+                <Label Text="¿Ya tienes cuenta?" FontSize="14" TextColor="{StaticResource TextSecondary}" VerticalOptions="Center" />
+                <Button Text="Inicia sesión" 
+                        BackgroundColor="Transparent" 
+                        TextColor="{StaticResource Primary}" 
+                        FontAttributes="Bold" 
+                        FontSize="14" 
+                        Padding="0"
+                        Command="{Binding GoToLoginCommand}" />
+            </HorizontalStackLayout>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
