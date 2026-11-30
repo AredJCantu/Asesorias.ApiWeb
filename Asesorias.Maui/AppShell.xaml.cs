@@ -9,8 +9,11 @@ namespace Asesorias.Maui
             InitializeComponent();
             MainShellContent.Content = loginView;
 
+            // Registrar rutas
             Routing.RegisterRoute(nameof(LoginView), typeof(LoginView));
             Routing.RegisterRoute("register", typeof(SignInView));
+            Routing.RegisterRoute("misasesorias", typeof(MisAsesoriasView));
+            Routing.RegisterRoute("agenda", typeof(AgendaView));
         }
     }
 }

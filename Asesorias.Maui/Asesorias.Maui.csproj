@@ -71,6 +71,10 @@
 	</ItemGroup>
 
 	<ItemGroup>
+	  <ProjectReference Include="..\AsesoriasCore\AsesoriasCore.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
 	  <MauiXaml Update="Views\AgendaView.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>

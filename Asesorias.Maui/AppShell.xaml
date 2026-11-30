@@ -12,5 +12,9 @@
         x:Name="MainShellContent"
         Route="LoginPage"
         ContentTemplate="{DataTemplate views:LoginView}" />
+    <!-- Main (Página principal) -->
+    <ShellContent 
+        Route="main"
+        ContentTemplate="{DataTemplate views:Main}" />
 
 </Shell>

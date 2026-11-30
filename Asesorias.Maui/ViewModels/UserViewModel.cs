@@ -72,9 +72,11 @@ namespace Asesorias.Maui.ViewModels
 
             if (user != null)
             {
-                await Shell.Current.DisplayAlert("Bienvenido", $"Hola {user.Nombre}", "Ok");
-                // Aquí iría la navegación al Main o Dashboard
-                // await Shell.Current.GoToAsync("//Main");
+                if (user != null)
+                {
+                    // Navega al Main
+                    await Shell.Current.GoToAsync("//main");
+                }
             }
             else
             {

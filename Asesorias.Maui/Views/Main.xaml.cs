@@ -1,33 +1,23 @@
+
+using Asesorias.Maui.ViewModels;
+
 namespace Asesorias.Maui.Views;
 
 public partial class Main : ContentPage
 {
-	public Main()
+    private readonly AsesoriasViewModel vm;
+
+    public Main(AsesoriasViewModel vm)
 	{
 		InitializeComponent();
-	}
-    // --- Lógica del menú del Emoji ---
-    private void OnEmojiTapped(object sender, TappedEventArgs e)
+        this.vm = vm;
+        BindingContext = vm;
+    }
+    protected override async void OnAppearing()
     {
-        MenuOverlay.IsVisible = !MenuOverlay.IsVisible;
+        base.OnAppearing();
+        // Cargar las asesorías cada vez que entramos a la vista
+        await vm.LoadData();
     }
 
-    private void OnOverlayTapped(object sender, TappedEventArgs e)
-    {
-        MenuOverlay.IsVisible = false;
-    }
-
-    // --- Lógica del Modal de Detalle ---
-
-    // Se ejecuta al tocar la tarjeta de la asesoría
-    private void OnCardTapped(object sender, TappedEventArgs e)
-    {
-        ModalOverlay.IsVisible = true;
-    }
-
-    // Se ejecuta al tocar el fondo oscuro semitransparente
-    private void OnModalBackgroundTapped(object sender, TappedEventArgs e)
-    {
-        ModalOverlay.IsVisible = false;
-    }
 }

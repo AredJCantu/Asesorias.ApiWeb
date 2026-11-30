@@ -20,6 +20,8 @@ namespace Asesorias.Maui
 
             // Servicios
             builder.Services.AddSingleton<IAuthService, MockAuthService>();
+            builder.Services.AddSingleton<IAsesoriaService, MockAsesoriaService>();
+            builder.Services.AddTransient<AsesoriasViewModel>();
             // ViewModels
             builder.Services.AddTransient<UserViewModel>();
 
@@ -27,6 +29,9 @@ namespace Asesorias.Maui
             builder.Services.AddTransient<LoginView>();
             builder.Services.AddTransient<SignInView>();
             builder.Services.AddSingleton<AppShell>();
+            builder.Services.AddTransient<Main>();
+            builder.Services.AddTransient<MisAsesoriasView>(); // (Las crearás después)
+            builder.Services.AddTransient<AgendaView>(); // (Las crearás después)
 
 #if DEBUG
             builder.Logging.AddDebug();
