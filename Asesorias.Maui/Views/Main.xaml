@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Asesorias.Maui.ViewModels"
+             xmlns:converters="clr-namespace:Asesorias.Maui.Converters"
+             x:Class="Asesorias.Maui.Views.Main"
+             x:Name="MainPage" 
+             Title="Main" BackgroundColor="{StaticResource Background}"
+             x:DataType="vm:AsesoriasViewModel"
+             Shell.NavBarIsVisible="False">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <x:Double x:Key="UmbralCasiLlena">3</x:Double>
+            <x:Double x:Key="UmbralDisponible">5</x:Double>
+            <!-- Declaramos los 3 converters -->
+            <converters:EstadoCupoConverter x:Key="EstadoCupoConverter" />
+            <converters:CuposTextConverter x:Key="CuposTextConverter" />
+            <converters:ProgresoConverter x:Key="ProgresoConverter" />
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <Grid>
+        <!-- VISTA PRINCIPAL -->
+        <Grid RowDefinitions="Auto,Auto,*,Auto">
+            <!-- HEADER -->
+            <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="16,24,16,0">
+                <Label Text="Bienvenido Alumno!" FontSize="28" FontAttributes="Bold" VerticalOptions="Center" TextColor="{StaticResource TextPrimary}" />
+                <Border Grid.Column="1" WidthRequest="56" HeightRequest="56" StrokeShape="RoundRectangle 28" BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource Border}" StrokeThickness="1" VerticalOptions="Center">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding ToggleMenuCommand}" />
+                    </Border.GestureRecognizers>
+                    <Label Text="😂" FontSize="30" HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
+            </Grid>
+
+            <!-- FILTROS -->
+            <HorizontalStackLayout Grid.Row="1" Margin="16,16,16,0" Spacing="8" VerticalOptions="Center">
+                <Label Text="Ordenar por:" FontSize="12" TextColor="{StaticResource TextPrimary}" VerticalOptions="Center" />
+                <Border Style="{StaticResource FilterContainer}" WidthRequest="125">
+                    <DatePicker Date="{Binding FiltroFecha}" 
+                                Format="dd/MMM/yyyy" 
+                                TextColor="{StaticResource TextPrimary}"
+                                FontSize="12" 
+                                VerticalOptions="Center" />
+                </Border>
+                <Border Style="{StaticResource FilterContainer}" WidthRequest="130">
+                    <Picker ItemsSource="{Binding MateriasDisponibles}" 
+                            SelectedItem="{Binding FiltroMateria}" 
+                            Title="Materia" 
+                            TextColor="{StaticResource TextPrimary}" 
+                            TitleColor="{StaticResource TextSecondary}"
+                            FontSize="12" 
+                            VerticalOptions="Center" />
+                </Border>
+            </HorizontalStackLayout>
+
+            <!-- LISTA DE ASESORÍAS -->
+            <CollectionView Grid.Row="2" Margin="16,12,16,0" ItemsSource="{Binding AsesoriasFiltradas}">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="x:Object">
+                        <Border BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource Border}" StrokeThickness="1" StrokeShape="RoundRectangle 16" Padding="16" Margin="0,0,0,12">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding BindingContext.AbrirModalCommand, Source={x:Reference MainPage}}" CommandParameter="{Binding .}" />
+                            </Border.GestureRecognizers>
+                            <Border.Shadow>
+                                <Shadow Brush="#D9DCE2" Offset="6,6" Radius="12" Opacity="0.55" />
+                            </Border.Shadow>
+                            <Grid RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="6">
+                                <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+                                    <HorizontalStackLayout Spacing="8">
+                                        <Label Text="{Binding Fecha, StringFormat='{0:dd MMMM}'}" FontSize="12" TextColor="{StaticResource TextSecondary}" />
+                                        <Label Text="{Binding Hora, StringFormat='🕒 {0}:00'}" FontSize="12" TextColor="{StaticResource TextSecondary}" />
+                                    </HorizontalStackLayout>
+                                    <Label Grid.Column="1" Text="{Binding ., Converter={StaticResource EstadoCupoConverter}}" FontSize="12" TextColor="{StaticResource Warning}" />
+                                </Grid>
+                                <Label Grid.Row="1" Text="{Binding Materia}" FontSize="20" FontAttributes="Bold" TextColor="{StaticResource TextPrimary}" />
+                                <Label Grid.Row="2" Text="{Binding Tutor, StringFormat='-{0}-'}" FontSize="13" TextColor="{StaticResource TextSecondary}" />
+
+                                <!-- AQUI ESTA EL ARREGLO DEL BOTON (Todo dentro de este Grid) -->
+                                <Grid Grid.Row="3" ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="0,4,0,0">
+                                    <Grid RowDefinitions="Auto,Auto" VerticalOptions="Center">
+                                        <Label Grid.Row="0" Text="{Binding ., Converter={StaticResource CuposTextConverter}}" FontSize="12" TextColor="{StaticResource TextSecondary}" HorizontalOptions="End" />
+                                        <ProgressBar Grid.Row="1" Progress="{Binding ., Converter={StaticResource ProgresoConverter}}" ProgressColor="{StaticResource TextPrimary}" BackgroundColor="{StaticResource Border}" HeightRequest="4" VerticalOptions="Center" />
+                                    </Grid>
+                                    <Button Grid.Column="1" 
+                                            Text="Inscribirse" 
+                                            Style="{StaticResource PrimaryButton}" 
+                                            HeightRequest="36"
+                                            Padding="12,0"
+                                            Command="{Binding BindingContext.AbrirModalCommand, Source={x:Reference MainPage}}" 
+                                            CommandParameter="{Binding .}" />
+                                </Grid>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <!-- BOTTOM NAV -->
+            <Border Grid.Row="3" BackgroundColor="#F4F5F7" Stroke="{StaticResource Border}" StrokeThickness="1" StrokeShape="Rectangle" Padding="16,10">
+                <Grid ColumnDefinitions="*,Auto,*" VerticalOptions="Center">
+                    <Label Text="Mis asesorías" Style="{StaticResource BottomNavLabel}">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding GoToMisAsesoriasCommand}" />
+                        </Label.GestureRecognizers>
+                    </Label>
+                    <Border Grid.Column="1" Style="{StaticResource ActiveTabStyle}">
+                        <Label Text="🏠" FontSize="24" HorizontalOptions="Center" VerticalOptions="Center">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding GoToMainCommand}" />
+                            </Label.GestureRecognizers>
+                        </Label>
+                    </Border>
+                    <Label Grid.Column="2" Text="Mi agenda" Style="{StaticResource BottomNavLabel}">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding GoToAgendaCommand}" />
+                        </Label.GestureRecognizers>
+                    </Label>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- MENÚ EMOJI -->
+        <Grid IsVisible="{Binding IsMenuVisible}" ZIndex="99">
+            <BoxView Color="Transparent">
+                <BoxView.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding ToggleMenuCommand}" />
+                </BoxView.GestureRecognizers>
+            </BoxView>
+            <Border BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource Border}" StrokeThickness="1" StrokeShape="RoundRectangle 12" Padding="16,10" HorizontalOptions="End" VerticalOptions="Start" WidthRequest="120" Margin="0,90,16,0">
+                <Button Text="Log out" Command="{Binding LogoutCommand}" BackgroundColor="Transparent" TextColor="{StaticResource TextPrimary}" FontSize="14" FontAttributes="Bold" HorizontalOptions="Center" />
+            </Border>
+        </Grid>
+
+        <!-- MODAL DETALLE -->
+        <Grid IsVisible="{Binding IsModalVisible}" ZIndex="100">
+            <BoxView Color="#80000000">
+                <BoxView.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding CerrarModalCommand}" />
+                </BoxView.GestureRecognizers>
+            </BoxView>
+
+            <Border VerticalOptions="Center" HorizontalOptions="Center" Margin="20, 40, 20, 40" BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource TextPrimary}" StrokeThickness="1.5" StrokeShape="RoundRectangle 16" Padding="20">
+                <!-- Quitamos el ScrollView y regresamos el Center al StackLayout -->
+                <VerticalStackLayout Spacing="16" VerticalOptions="Center">
+                    <VerticalStackLayout Spacing="2" HorizontalOptions="Center">
+                        <Label Text="{Binding AsesoriaSeleccionada.Materia}" FontSize="26" FontAttributes="Bold" HorizontalTextAlignment="Center" TextColor="{StaticResource TextPrimary}" />
+                        <Label Text="{Binding AsesoriaSeleccionada.Tutor, StringFormat='-{0}-'}" FontSize="12" TextColor="{StaticResource TextSecondary}" HorizontalTextAlignment="Center" />
+                    </VerticalStackLayout>
+
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,10,0,0">
+                        <Label Text="{Binding AsesoriaSeleccionada.Fecha, StringFormat='{0:dd MMMM}'}" FontSize="16" TextColor="{StaticResource TextPrimary}" VerticalOptions="Center" />
+                        <Label Grid.Column="1" Text="{Binding AsesoriaSeleccionada.Hora, StringFormat='{0}:00 pm'}" FontSize="16" TextColor="{StaticResource TextPrimary}" VerticalOptions="Center" />
+                    </Grid>
+
+                    <Label Text="{Binding AsesoriaSeleccionada.Lugar}" FontSize="15" TextColor="{StaticResource TextPrimary}" HorizontalTextAlignment="Center" Margin="0,4,0,0" />
+
+                    <!-- Le puse un MaximumHeight al texto por si en el futuro la descripción es MUY larga -->
+                    <Label Text="{Binding AsesoriaSeleccionada.Descripcion}" FontSize="12" TextColor="{StaticResource TextSecondary}" HorizontalTextAlignment="Center" Margin="0,10,0,0" MaximumHeightRequest="150" />
+
+                    <VerticalStackLayout Spacing="6" Margin="0,10,0,0">
+                        <Label Text="{Binding AsesoriaSeleccionada, Converter={StaticResource CuposTextConverter}}" FontSize="14" TextColor="{StaticResource TextPrimary}" HorizontalOptions="End" />
+                        <ProgressBar Progress="{Binding AsesoriaSeleccionada, Converter={StaticResource ProgresoConverter}}" ProgressColor="{StaticResource TextPrimary}" BackgroundColor="{StaticResource Border}" HeightRequest="6" />
+                    </VerticalStackLayout>
+
+                    <Button Text="Inscribirse" Command="{Binding InscribirseCommand}" Style="{StaticResource PrimaryButton}" HeightRequest="50" CornerRadius="8" Margin="0,15,0,0" />
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
+    </Grid>
+</ContentPage>

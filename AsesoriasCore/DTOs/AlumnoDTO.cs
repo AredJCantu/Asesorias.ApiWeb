@@ -18,6 +18,7 @@ namespace AsesoriasCore.DTOs
         public string? Matricula { get; set; }
         public string? Contrasenia { get; set; }
     }
+    
 
     public class AlumnoDTO
     {
