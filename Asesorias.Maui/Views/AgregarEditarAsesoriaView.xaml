@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Asesorias.Maui.ViewModels"
+             x:Class="Asesorias.Maui.Views.AgregarEditarAsesoriaView"
+             Title="AgregarEditarAsesoriaView"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="{StaticResource Background}"
+             x:DataType="vm:AgregarEditarAsesoriaViewModel">
+    <Grid RowDefinitions="Auto,*,Auto">
+
+        <Label Grid.Row="0" Text="{Binding TituloPagina}" FontSize="24" FontAttributes="Bold" HorizontalTextAlignment="Center" Margin="0,24,0,16" TextColor="{StaticResource TextPrimary}" />
+
+        <ScrollView Grid.Row="1" Margin="16,0,16,0">
+            <VerticalStackLayout Spacing="16">
+                <VerticalStackLayout>
+                    <Label Text="Materia" Style="{StaticResource FormLabel}" />
+                    <Border Style="{StaticResource InputContainer}">
+                        <Picker Title="Selecciona una materia" ItemsSource="{Binding Materias}" SelectedItem="{Binding MateriaSeleccionada}" FontSize="14" TextColor="{StaticResource TextPrimary}" TitleColor="{StaticResource TextSecondary}"/>
+                    </Border>
+                </VerticalStackLayout>
+
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                    <VerticalStackLayout Grid.Column="0">
+                        <Label Text="Día" Style="{StaticResource FormLabel}" />
+                        <Border Style="{StaticResource InputContainer}" HeightRequest="110" Padding="0">
+                            <DatePicker Date="{Binding Fecha}" Format="dd/MMM/yyyy" FontSize="16" TextColor="{StaticResource TextPrimary}" HorizontalOptions="Center" VerticalOptions="Center" />
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Grid.Column="1" Spacing="12">
+                        <VerticalStackLayout>
+                            <Label Text="Hora" Style="{StaticResource FormLabel}" />
+                            <Border Style="{StaticResource InputContainer}" HeightRequest="42">
+                                <Picker Title="15:00" ItemsSource="{Binding Horas}" SelectedItem="{Binding HoraSeleccionada}" FontSize="14" TextColor="{StaticResource TextPrimary}" TitleColor="{StaticResource TextSecondary}"/>
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout>
+                            <Label Text="Cupo" Style="{StaticResource FormLabel}" />
+                            <Border Style="{StaticResource InputContainer}" HeightRequest="42">
+                                <Entry Placeholder="Ej. 10" Text="{Binding CupoTexto}" Keyboard="Numeric" FontSize="14" TextColor="{StaticResource TextPrimary}" PlaceholderColor="{StaticResource TextSecondary}" VerticalOptions="Center" />
+                            </Border>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Grid>
+
+                <VerticalStackLayout>
+                    <Label Text="Lugar" Style="{StaticResource FormLabel}" />
+                    <Border Style="{StaticResource InputContainer}">
+                        <Picker Title="Selecciona el lugar" ItemsSource="{Binding Lugares}" SelectedItem="{Binding LugarSeleccionado}" FontSize="14" TextColor="{StaticResource TextPrimary}" TitleColor="{StaticResource TextSecondary}"/>
+                    </Border>
+                </VerticalStackLayout>
+
+                <VerticalStackLayout>
+                    <Label Text="Descripcion" Style="{StaticResource FormLabel}" />
+                    <Border Style="{StaticResource InputContainer}" HeightRequest="110" Padding="12,8">
+                        <Editor Placeholder="Escribe los detalles de la asesoría..." Text="{Binding Descripcion}" AutoSize="TextChanges" FontSize="14" TextColor="{StaticResource TextPrimary}" PlaceholderColor="{StaticResource TextSecondary}" />
+                    </Border>
+                </VerticalStackLayout>
+
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="12" Margin="0,10,0,20">
+                    <Button Text="Publicar" Command="{Binding PublicarCommand}" Style="{StaticResource PrimaryButton}" HeightRequest="48" CornerRadius="10" />
+                    <Button Grid.Column="1" Text="Cancelar" Command="{Binding CancelarCommand}" BackgroundColor="{StaticResource Surface}" TextColor="{StaticResource TextPrimary}" BorderColor="{StaticResource Border}" BorderWidth="1" FontAttributes="Bold" HeightRequest="48" CornerRadius="10" />
+                </Grid>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <Border Grid.Row="2" BackgroundColor="#F4F5F7" Stroke="{StaticResource Border}" StrokeThickness="1" StrokeShape="Rectangle" Padding="16,10">
+            <Grid ColumnDefinitions="*,Auto,*" VerticalOptions="Center">
+                <Border Grid.Column="0" Style="{StaticResource ActiveTabStyle}">
+                    <Label Text="Mis asesorías" FontSize="15" TextColor="{StaticResource TextPrimary}" FontAttributes="Bold" VerticalOptions="Center" />
+                </Border>
+                <Border Grid.Column="1" WidthRequest="56" HeightRequest="56" BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource Border}" StrokeThickness="1" StrokeShape="RoundRectangle 28" HorizontalOptions="Center">
+                    <Border.Shadow>
+                        <Shadow Brush="#D9DCE2" Offset="4,4" Radius="10" Opacity="0.3" />
+                    </Border.Shadow>
+                    <Label Text="🏠" FontSize="24" HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
+                <Label Grid.Column="2" Text="Mi agenda" FontSize="15" TextColor="{StaticResource TextSecondary}" HorizontalOptions="Center" VerticalOptions="Center" />
+            </Grid>
+        </Border>
+    </Grid>
+</ContentPage>
