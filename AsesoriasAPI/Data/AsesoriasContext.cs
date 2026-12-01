@@ -23,6 +23,8 @@ public partial class AsesoriasContext : DbContext
 
     public virtual DbSet<Inscripcion> Inscripcion { get; set; }
 
+    public virtual DbSet<RefreshToken> RefreshToken { get; set; }
+
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -106,6 +108,39 @@ public partial class AsesoriasContext : DbContext
                 .HasForeignKey(d => d.IdAsesoria)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FkInscripcionAsesoria");
+        });
+
+        modelBuilder.Entity<RefreshToken>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PRIMARY");
+
+            entity.ToTable("refreshtoken");
+
+            entity.HasIndex(e => e.TokenHash, "uxRefreshTokenHash").IsUnique();
+            entity.HasIndex(e => e.IdAlumno, "FkRefreshTokenAlumno");
+
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.IdAlumno).HasColumnName("id_alumno");
+            entity.Property(e => e.TokenHash)
+                .HasMaxLength(64)
+                .HasColumnName("token_hash");
+            entity.Property(e => e.FechaCreacion)
+                .HasColumnType("datetime(6)")
+                .HasColumnName("fecha_creacion");
+            entity.Property(e => e.FechaExpiracion)
+                .HasColumnType("datetime(6)")
+                .HasColumnName("fecha_expiracion");
+            entity.Property(e => e.FechaRevocacion)
+                .HasColumnType("datetime(6)")
+                .HasColumnName("fecha_revocacion");
+            entity.Property(e => e.MotivoRevocacion)
+                .HasMaxLength(20)
+                .HasColumnName("motivo_revocacion");
+
+            entity.HasOne(d => d.IdAlumnoNavigation).WithMany()
+                .HasForeignKey(d => d.IdAlumno)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FkRefreshTokenAlumno");
         });
 
         OnModelCreatingPartial(modelBuilder);
