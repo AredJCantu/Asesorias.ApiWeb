@@ -35,6 +35,7 @@ namespace AsesoriasCore.DTOs
 
     public class CreateEditAsesoriaDTO
     {
+
         public string? Materia { get; set; }
         public DateOnly? Fecha { get; set; }
         public int? Hora { get; set; }

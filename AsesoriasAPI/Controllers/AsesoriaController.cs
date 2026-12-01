@@ -24,6 +24,7 @@ public class AsesoriaController : ControllerBase
     //saca el id de alumno q viene dentro del token 
     private int GetUserId()
     {
+        
         var claimId = User.Claims.FirstOrDefault(x => x.Type == ClaimTypes.NameIdentifier);
         int.TryParse(claimId?.Value, out int userId);
         return userId;
@@ -111,7 +112,7 @@ public class AsesoriaController : ControllerBase
         }
     }
 
-    [HttpPost("{id:int}/cancelar")]
+    [HttpPut("{id:int}/cancelar")]
     public async Task<IActionResult> Cancel(int id)
     {
         try
@@ -130,8 +131,8 @@ public class AsesoriaController : ControllerBase
             return BadRequest(ex.Errores);
         }
     }
-
-    [HttpPost("{id:int}/realizada")]
+    //Cambié en post a put en cancelar y realizada
+    [HttpPut("{id:int}/realizada")]
     public async Task<IActionResult> MarkAsDone(int id)
     {
         try

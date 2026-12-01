@@ -23,7 +23,7 @@ namespace AsesoriasAPI.Controllers
         }
 
         //inicia sesion y regresa ek jwt y el refrsh
-        [HttpPost]
+        [HttpPost("login")]
         public async Task<IActionResult> Login(LoginDTO dto)
         {
             var validationResult = validator.Validate(dto);

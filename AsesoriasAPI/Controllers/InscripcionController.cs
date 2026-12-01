@@ -56,7 +56,8 @@ public class InscripcionController : ControllerBase
     }
 
     /// aceptar una solicitud (solo el tutor de la asesoría). El id es el de la solicitud
-    [HttpPost("solicitudes/{id:int}/aceptar")]
+    /// Cambíe el post por un put, ya que se módifica la solicitud del usuario, no se agrega una nueva (Aceptar,rechazar,Cancelar)
+    [HttpPut("solicitudes/{id:int}/aceptar")]
     public async Task<IActionResult> Aceptar(int id)
     {
         try
@@ -77,7 +78,7 @@ public class InscripcionController : ControllerBase
     }
 
     /// rechazar una solicitud
-    [HttpPost("solicitudes/{id:int}/rechazar")]
+    [HttpPut("solicitudes/{id:int}/rechazar")]
     public async Task<IActionResult> Rechazar(int id)
     {
         try
@@ -98,7 +99,7 @@ public class InscripcionController : ControllerBase
     }
 
     //el alumno cancela su pripia solicitud
-    [HttpPost("solicitudes/{id:int}/cancelar")]
+    [HttpPut("solicitudes/{id:int}/cancelar")]
     public async Task<IActionResult> Cancelar(int id)
     {
         try
