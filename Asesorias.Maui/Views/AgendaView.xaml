@@ -1,162 +1,126 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Asesorias.Maui.ViewModels"
+             xmlns:converters="clr-namespace:Asesorias.Maui.Converters"
              x:Class="Asesorias.Maui.Views.AgendaView"
+             x:Name="AgendaPage"
              Title="AgendaView"
              Shell.NavBarIsVisible="False"
-             BackgroundColor="{StaticResource Background}">
-    <Grid>
-        <!-- ========================================== -->
-        <!-- 1. VISTA PRINCIPAL                         -->
-        <!-- ========================================== -->
-        <Grid RowDefinitions="Auto,*,Auto">
+             BackgroundColor="{StaticResource Background}"
+             x:DataType="vm:AsesoriasViewModel">
 
+    <ContentPage.Resources>
+        <converters:StringEqualsConverter x:Key="StringEqualsConverter" />
+    </ContentPage.Resources>
+
+    <Grid>
+        <Grid RowDefinitions="Auto,*,Auto">
             <!-- HEADER -->
             <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="16,24,16,16">
-                <Label Text="Mis inscripciones" FontSize="24" FontAttributes="Bold" VerticalOptions="Center" />
-
-                <!-- Emoji -->
+                <Label Text="Mis inscripciones" FontSize="24" FontAttributes="Bold" VerticalOptions="Center" TextColor="{StaticResource TextPrimary}" />
                 <Border Grid.Column="1" WidthRequest="56" HeightRequest="56" StrokeShape="RoundRectangle 28" BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource Border}" StrokeThickness="1" VerticalOptions="Center">
                     <Border.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnEmojiTapped" />
+                        <TapGestureRecognizer Command="{Binding ToggleMenuCommand}" />
                     </Border.GestureRecognizers>
                     <Label Text="😂" FontSize="30" HorizontalOptions="Center" VerticalOptions="Center" />
                 </Border>
             </Grid>
 
             <!-- LISTA DE INSCRIPCIONES -->
-            <ScrollView Grid.Row="1" Margin="16,0,16,0">
-                <VerticalStackLayout Spacing="12">
+            <CollectionView Grid.Row="1" Margin="16,0,16,0" ItemsSource="{Binding MiAgenda}">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="x:Object">
+                        <Border BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource Border}" StrokeThickness="1" StrokeShape="RoundRectangle 16" Padding="16" Margin="0,0,0,12">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding BindingContext.AbrirModalCommand, Source={x:Reference AgendaPage}}" CommandParameter="{Binding .}" />
+                            </Border.GestureRecognizers>
+                            <Border.Shadow>
+                                <Shadow Brush="#D9DCE2" Offset="0,4" Radius="8" Opacity="0.4" />
+                            </Border.Shadow>
 
-                    <!-- TARJETA 1: PENDIENTE -->
-                    <Border BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource Border}" StrokeThickness="1" StrokeShape="RoundRectangle 16" Padding="16">
-                        <Border.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="OnCardTapped" />
-                        </Border.GestureRecognizers>
-                        <Border.Shadow>
-                            <Shadow Brush="#D9DCE2" Offset="0,4" Radius="8" Opacity="0.4" />
-                        </Border.Shadow>
+                            <Grid RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="6">
+                                <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+                                    <HorizontalStackLayout Spacing="6">
+                                        <Label Text="{Binding Fecha, StringFormat='{0:dd MMMM}'}" FontSize="12" TextColor="{StaticResource TextPrimary}" />
+                                        <Label Text="🕒" FontSize="12" TextColor="{StaticResource TextSecondary}" />
+                                        <Label Text="{Binding Hora, StringFormat='{0}:00 pm'}" FontSize="12" TextColor="{StaticResource TextSecondary}" />
+                                    </HorizontalStackLayout>
+                                    <HorizontalStackLayout Grid.Column="1" Spacing="4">
+                                        <Label Text="•" FontSize="16" VerticalOptions="Center">
+                                            <Label.Triggers>
+                                                <DataTrigger TargetType="Label" Binding="{Binding EstadoInscripcion}" Value="Pendiente">
+                                                    <Setter Property="TextColor" Value="{StaticResource Warning}" />
+                                                </DataTrigger>
+                                                <DataTrigger TargetType="Label" Binding="{Binding EstadoInscripcion}" Value="Aceptado">
+                                                    <Setter Property="TextColor" Value="{StaticResource Success}" />
+                                                </DataTrigger>
+                                                <DataTrigger TargetType="Label" Binding="{Binding EstadoInscripcion}" Value="Rechazado">
+                                                    <Setter Property="TextColor" Value="{StaticResource Error}" />
+                                                </DataTrigger>
+                                            </Label.Triggers>
+                                        </Label>
+                                        <Label Text="{Binding EstadoInscripcion}" FontSize="12" FontAttributes="Bold">
+                                            <Label.Triggers>
+                                                <DataTrigger TargetType="Label" Binding="{Binding EstadoInscripcion}" Value="Pendiente">
+                                                    <Setter Property="TextColor" Value="{StaticResource Warning}" />
+                                                </DataTrigger>
+                                                <DataTrigger TargetType="Label" Binding="{Binding EstadoInscripcion}" Value="Aceptado">
+                                                    <Setter Property="TextColor" Value="{StaticResource Success}" />
+                                                </DataTrigger>
+                                                <DataTrigger TargetType="Label" Binding="{Binding EstadoInscripcion}" Value="Rechazado">
+                                                    <Setter Property="TextColor" Value="{StaticResource Error}" />
+                                                </DataTrigger>
+                                            </Label.Triggers>
+                                        </Label>
+                                    </HorizontalStackLayout>
+                                </Grid>
 
-                        <Grid RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="6">
-                            <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
-                                <HorizontalStackLayout Spacing="6">
-                                    <Label Text="19 noviembre" FontSize="12" TextColor="{StaticResource TextPrimary}" />
-                                    <Label Text="🕒" FontSize="12" TextColor="{StaticResource TextSecondary}" />
-                                    <Label Text="15:00 pm" FontSize="12" TextColor="{StaticResource TextSecondary}" />
-                                </HorizontalStackLayout>
-                                <HorizontalStackLayout Grid.Column="1" Spacing="4">
-                                    <Label Text="•" TextColor="{StaticResource Warning}" FontSize="16" VerticalOptions="Center"/>
-                                    <Label Text="Pendiente" TextColor="{StaticResource Warning}" FontSize="12" FontAttributes="Bold" />
-                                </HorizontalStackLayout>
+                                <Grid Grid.Row="1" ColumnDefinitions="*,Auto">
+                                    <Label Text="{Binding Materia}" FontSize="20" FontAttributes="Bold" VerticalOptions="Center" TextColor="{StaticResource TextPrimary}" />
+                                    <!-- Botón Cancelar visible solo si NO está rechazado -->
+                                    <Button Grid.Column="1" Text="Cancelar" 
+                                            IsVisible="{Binding EstadoInscripcion, Converter={StaticResource StringEqualsConverter}, ConverterParameter='Pendiente'}" 
+                                            Command="{Binding BindingContext.CancelarInscripcionCommand, Source={x:Reference AgendaPage}}" 
+                                            CommandParameter="{Binding .}"
+                                            BackgroundColor="{StaticResource Error}" TextColor="White" FontAttributes="Bold" CornerRadius="6" HeightRequest="32" WidthRequest="90" />
+
+                                    <Button Grid.Column="1" Text="Cancelar" 
+                                            IsVisible="{Binding EstadoInscripcion, Converter={StaticResource StringEqualsConverter}, ConverterParameter='Aceptado'}" 
+                                            Command="{Binding BindingContext.CancelarInscripcionCommand, Source={x:Reference AgendaPage}}" 
+                                            CommandParameter="{Binding .}"
+                                            BackgroundColor="{StaticResource Error}" TextColor="White" FontAttributes="Bold" CornerRadius="6" HeightRequest="32" WidthRequest="90" />
+                                </Grid>
+
+                                <Grid Grid.Row="2" ColumnDefinitions="*,Auto">
+                                    <Label Text="{Binding Tutor, StringFormat='-{0}-'}" FontSize="12" TextColor="{StaticResource TextSecondary}" />
+                                    <Label Grid.Column="1" Text="{Binding NumeroAlumnos, StringFormat='{0}/{1}'}" FontSize="12" TextColor="{StaticResource TextSecondary}" />
+                                </Grid>
+                                <ProgressBar Grid.Row="3" Progress="{Binding NumeroAlumnos}" ProgressColor="{StaticResource TextPrimary}" BackgroundColor="{StaticResource Border}" HeightRequest="4" Margin="0,4,0,0"/>
                             </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
 
-                            <Grid Grid.Row="1" ColumnDefinitions="*,Auto">
-                                <Label Text="Calculo Integral" FontSize="20" FontAttributes="Bold" VerticalOptions="Center" />
-                                <Button Grid.Column="1" Text="Cancelar" BackgroundColor="{StaticResource Error}" TextColor="White" FontAttributes="Bold" CornerRadius="6" HeightRequest="32" WidthRequest="90" />
-                            </Grid>
-
-                            <Grid Grid.Row="2" ColumnDefinitions="*,Auto">
-                                <Label Text="-Frida Aranda Perez-" FontSize="12" TextColor="{StaticResource TextSecondary}" />
-                                <Label Grid.Column="1" Text="5/10" FontSize="12" TextColor="{StaticResource TextSecondary}" />
-                            </Grid>
-
-                            <!-- COLOR OSCURO (TextPrimary) -->
-                            <ProgressBar Grid.Row="3" Progress="0.5" ProgressColor="{StaticResource TextPrimary}" BackgroundColor="{StaticResource Border}" HeightRequest="4" Margin="0,4,0,0"/>
-                        </Grid>
-                    </Border>
-
-                    <!-- TARJETA 2: ACEPTADO -->
-                    <Border BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource Border}" StrokeThickness="1" StrokeShape="RoundRectangle 16" Padding="16">
-                        <Border.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="OnCardTapped" />
-                        </Border.GestureRecognizers>
-                        <Border.Shadow>
-                            <Shadow Brush="#D9DCE2" Offset="0,4" Radius="8" Opacity="0.4" />
-                        </Border.Shadow>
-
-                        <Grid RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="6">
-                            <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
-                                <HorizontalStackLayout Spacing="6">
-                                    <Label Text="19 noviembre" FontSize="12" TextColor="{StaticResource TextPrimary}" />
-                                    <Label Text="🕒" FontSize="12" TextColor="{StaticResource TextSecondary}" />
-                                    <Label Text="15:00 pm" FontSize="12" TextColor="{StaticResource TextSecondary}" />
-                                </HorizontalStackLayout>
-                                <HorizontalStackLayout Grid.Column="1" Spacing="4">
-                                    <Label Text="•" TextColor="{StaticResource Success}" FontSize="16" VerticalOptions="Center"/>
-                                    <Label Text="Aceptado" TextColor="{StaticResource Success}" FontSize="12" FontAttributes="Bold" />
-                                </HorizontalStackLayout>
-                            </Grid>
-
-                            <Grid Grid.Row="1" ColumnDefinitions="*,Auto">
-                                <Label Text="Calculo Integral" FontSize="20" FontAttributes="Bold" VerticalOptions="Center" />
-                                <Button Grid.Column="1" Text="Cancelar" BackgroundColor="{StaticResource Error}" TextColor="White" FontAttributes="Bold" CornerRadius="6" HeightRequest="32" WidthRequest="90" />
-                            </Grid>
-
-                            <Grid Grid.Row="2" ColumnDefinitions="*,Auto">
-                                <Label Text="-Frida Aranda Perez-" FontSize="12" TextColor="{StaticResource TextSecondary}" />
-                                <Label Grid.Column="1" Text="5/10" FontSize="12" TextColor="{StaticResource TextSecondary}" />
-                            </Grid>
-
-                            <!-- COLOR OSCURO (TextPrimary) -->
-                            <ProgressBar Grid.Row="3" Progress="0.5" ProgressColor="{StaticResource TextPrimary}" BackgroundColor="{StaticResource Border}" HeightRequest="4" Margin="0,4,0,0"/>
-                        </Grid>
-                    </Border>
-
-                    <!-- TARJETA 3: RECHAZADO -->
-                    <Border BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource Border}" StrokeThickness="1" StrokeShape="RoundRectangle 16" Padding="16">
-                        <Border.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="OnCardTapped" />
-                        </Border.GestureRecognizers>
-                        <Border.Shadow>
-                            <Shadow Brush="#D9DCE2" Offset="0,4" Radius="8" Opacity="0.4" />
-                        </Border.Shadow>
-
-                        <Grid RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="6">
-                            <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
-                                <HorizontalStackLayout Spacing="6">
-                                    <Label Text="19 noviembre" FontSize="12" TextColor="{StaticResource TextPrimary}" />
-                                    <Label Text="🕒" FontSize="12" TextColor="{StaticResource TextSecondary}" />
-                                    <Label Text="15:00 pm" FontSize="12" TextColor="{StaticResource TextSecondary}" />
-                                </HorizontalStackLayout>
-                                <HorizontalStackLayout Grid.Column="1" Spacing="4">
-                                    <Label Text="•" TextColor="{StaticResource Error}" FontSize="16" VerticalOptions="Center"/>
-                                    <Label Text="Rechazado" TextColor="{StaticResource Error}" FontSize="12" FontAttributes="Bold" />
-                                </HorizontalStackLayout>
-                            </Grid>
-
-                            <Grid Grid.Row="1" ColumnDefinitions="*,Auto">
-                                <Label Text="Calculo Integral" FontSize="20" FontAttributes="Bold" VerticalOptions="Center" />
-                                <Button Grid.Column="1" Text="Cancelar" BackgroundColor="{StaticResource Error}" TextColor="White" FontAttributes="Bold" CornerRadius="6" HeightRequest="32" WidthRequest="90" />
-                            </Grid>
-
-                            <Grid Grid.Row="2" ColumnDefinitions="*,Auto">
-                                <Label Text="-Frida Aranda Perez-" FontSize="12" TextColor="{StaticResource TextSecondary}" />
-                                <Label Grid.Column="1" Text="5/10" FontSize="12" TextColor="{StaticResource TextSecondary}" />
-                            </Grid>
-
-                            <!-- COLOR OSCURO (TextPrimary) -->
-                            <ProgressBar Grid.Row="3" Progress="0.5" ProgressColor="{StaticResource TextPrimary}" BackgroundColor="{StaticResource Border}" HeightRequest="4" Margin="0,4,0,0"/>
-                        </Grid>
-                    </Border>
-                </VerticalStackLayout>
-            </ScrollView>
-
-            <!-- BOTTOM NAV (Mi agenda activa) -->
+            <!-- BOTTOM NAV -->
             <Border Grid.Row="2" BackgroundColor="#F4F5F7" Stroke="{StaticResource Border}" StrokeThickness="1" StrokeShape="Rectangle" Padding="16,10">
                 <Grid ColumnDefinitions="*,Auto,*" VerticalOptions="Center">
-
-                    <!-- Mis asesorías (Inactivo) -->
-                    <Label Grid.Column="0" Text="Mis asesorías" FontSize="15" TextColor="{StaticResource TextSecondary}" HorizontalOptions="Center" VerticalOptions="Center" />
-
-                    <!-- Icono Home (Inactivo) -->
+                    <Label Grid.Column="0" Text="Mis asesorías" FontSize="15" TextColor="{StaticResource TextSecondary}" HorizontalOptions="Center" VerticalOptions="Center">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding GoToMisAsesoriasCommand}" />
+                        </Label.GestureRecognizers>
+                    </Label>
                     <Border Grid.Column="1" WidthRequest="56" HeightRequest="56" BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource Border}" StrokeThickness="1" StrokeShape="RoundRectangle 28" HorizontalOptions="Center">
                         <Border.Shadow>
                             <Shadow Brush="#D9DCE2" Offset="4,4" Radius="10" Opacity="0.3" />
                         </Border.Shadow>
-                        <Label Text="🏠" FontSize="24" HorizontalOptions="Center" VerticalOptions="Center" />
+                        <Label Text="🏠" FontSize="24" HorizontalOptions="Center" VerticalOptions="Center">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding GoToMainCommand}" />
+                            </Label.GestureRecognizers>
+                        </Label>
                     </Border>
-
-                    <!-- Mi agenda (Activo - Píldora) -->
                     <Border Grid.Column="2" Style="{StaticResource ActiveTabStyle}">
                         <Label Text="Mi agenda" FontSize="15" TextColor="{StaticResource TextPrimary}" FontAttributes="Bold" VerticalOptions="Center" />
                     </Border>
@@ -164,71 +128,41 @@
             </Border>
         </Grid>
 
-        <!-- ========================================== -->
-        <!-- 2. MENÚ DESPLEGABLE DEL EMOJI              -->
-        <!-- ========================================== -->
-        <Grid x:Name="MenuOverlay" IsVisible="False" ZIndex="99">
+        <!-- MENÚ EMOJI -->
+        <Grid IsVisible="{Binding IsMenuVisible}" ZIndex="99">
             <BoxView Color="Transparent">
                 <BoxView.GestureRecognizers>
-                    <TapGestureRecognizer Tapped="OnOverlayTapped" />
+                    <TapGestureRecognizer Command="{Binding ToggleMenuCommand}" />
                 </BoxView.GestureRecognizers>
             </BoxView>
             <Border BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource Border}" StrokeThickness="1" StrokeShape="RoundRectangle 12" Padding="16,10" HorizontalOptions="End" VerticalOptions="Start" WidthRequest="120" Margin="0,90,16,0">
-                <Border.Shadow>
-                    <Shadow Brush="#D9DCE2" Offset="0,4" Radius="8" Opacity="0.5" />
-                </Border.Shadow>
-                <Button Text="Log out" BackgroundColor="Transparent" TextColor="{StaticResource TextPrimary}" FontSize="14" FontAttributes="Bold" HorizontalOptions="Center" />
+                <Button Text="Log out" Command="{Binding LogoutCommand}" BackgroundColor="Transparent" TextColor="{StaticResource TextPrimary}" FontSize="14" FontAttributes="Bold" HorizontalOptions="Center" />
             </Border>
         </Grid>
 
-        <!-- ========================================== -->
-        <!-- 3. MODAL DE DETALLE (VERSIÓN SIMPLE)       -->
-        <!-- ========================================== -->
-        <Grid x:Name="ModalOverlay" IsVisible="False" ZIndex="100">
-
+        <!-- MODAL DE DETALLE -->
+        <Grid IsVisible="{Binding IsModalVisible}" ZIndex="100">
             <BoxView Color="#80000000">
                 <BoxView.GestureRecognizers>
-                    <TapGestureRecognizer Tapped="OnModalBackgroundTapped" />
+                    <TapGestureRecognizer Command="{Binding CerrarModalCommand}" />
                 </BoxView.GestureRecognizers>
             </BoxView>
-
-            <!-- Tarjeta del Modal -->
-            <Border VerticalOptions="Center" HorizontalOptions="Center" Margin="20, 40, 20, 40"
-                    BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource TextPrimary}" StrokeThickness="1.5" StrokeShape="RoundRectangle 16" Padding="20">
-
-                <VerticalStackLayout Spacing="12" VerticalOptions="Center">
-
-                    <!-- Título Principal -->
-                    <Label Text="Calculo Integral" FontSize="26" FontAttributes="Bold" HorizontalTextAlignment="Center" />
-
-                    <!-- Subtítulo -->
-                    <Label Text="-Frida Aranda Perez-" FontSize="12" TextColor="{StaticResource TextPrimary}" HorizontalTextAlignment="Center" Margin="0,-4,0,0" />
-
-                    <!-- Fecha y Hora -->
-                    <Grid ColumnDefinitions="*,Auto" Margin="0,16,0,0">
-                        <Label Text="19 noviembre" FontSize="16" TextColor="{StaticResource TextPrimary}" />
-                        <Label Grid.Column="1" Text="15:00 pm" FontSize="16" TextColor="{StaticResource TextPrimary}" />
-                    </Grid>
-
-                    <!-- Lugar -->
-                    <Label Text="Laboratorio CCA3" FontSize="15" HorizontalTextAlignment="Center" Margin="0,4,0,0" />
-
-                    <!-- Descripción -->
-                    <Label Text="Lorem ipsum dolor sit amet, consectetur adipiscing elit. Morbi vitae viverra augue, eget laoreet arcu. Duis euismod sem nisl, eu facilisis augue vestibulum ut. Nullam dui lorem, convallis et iaculis id, placerat a ante. Cras sed convallis metus. Integer mollis magna orci, in dignissim ex interdum sed. Curabitur consequat mollis dolor" 
-                           FontSize="12" TextColor="{StaticResource TextSecondary}" HorizontalTextAlignment="Center" Margin="0,12,0,20" />
-
-                    <!-- Botón Cancelar -->
-                    <Button Text="Cancelar" 
-                            BackgroundColor="{StaticResource Error}" 
-                            TextColor="White" 
-                            FontAttributes="Bold" 
-                            CornerRadius="8" 
-                            HeightRequest="48" 
-                            HorizontalOptions="Fill" />
-
-                </VerticalStackLayout>
+            <Border VerticalOptions="Center" HorizontalOptions="Center" Margin="20, 40, 20, 40" BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource TextPrimary}" StrokeThickness="1.5" StrokeShape="RoundRectangle 16" Padding="20">
+                <ScrollView>
+                    <VerticalStackLayout Spacing="12">
+                        <!-- NOTA: Como el modal reutiliza AsesoriaSeleccionada (que es de tipo DetallesAsesoriaDTO),
+                             aquí leemos los datos base. -->
+                        <Label Text="{Binding AsesoriaSeleccionada.Materia}" FontSize="26" FontAttributes="Bold" HorizontalTextAlignment="Center" TextColor="{StaticResource TextPrimary}" />
+                        <Label Text="{Binding AsesoriaSeleccionada.Tutor, StringFormat='-{0}-'}" FontSize="12" TextColor="{StaticResource TextSecondary}" HorizontalTextAlignment="Center" />
+                        <Grid ColumnDefinitions="*,Auto" Margin="0,16,0,0">
+                            <Label Text="{Binding AsesoriaSeleccionada.Fecha, StringFormat='{0:dd MMMM}'}" FontSize="16" TextColor="{StaticResource TextPrimary}" />
+                            <Label Grid.Column="1" Text="{Binding AsesoriaSeleccionada.Hora, StringFormat='{0}:00 pm'}" FontSize="16" TextColor="{StaticResource TextPrimary}" />
+                        </Grid>
+                        <Label Text="{Binding AsesoriaSeleccionada.Lugar}" FontSize="15" HorizontalTextAlignment="Center" TextColor="{StaticResource TextPrimary}" Margin="0,4,0,0" />
+                        <Label Text="{Binding AsesoriaSeleccionada.Descripcion}" FontSize="12" TextColor="{StaticResource TextSecondary}" HorizontalTextAlignment="Center" Margin="0,12,0,20" />
+                    </VerticalStackLayout>
+                </ScrollView>
             </Border>
         </Grid>
-
     </Grid>
 </ContentPage>

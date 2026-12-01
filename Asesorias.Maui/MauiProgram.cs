@@ -19,19 +19,24 @@ namespace Asesorias.Maui
                 });
 
             // Servicios
-            builder.Services.AddSingleton<IAuthService, MockAuthService>();
+            builder.Services.AddSingleton<ISessionService, SessionService>();
             builder.Services.AddSingleton<IAsesoriaService, MockAsesoriaService>();
-            builder.Services.AddTransient<AsesoriasViewModel>();
+            builder.Services.AddSingleton<IAuthService, MockAuthService>();
+            builder.Services.AddSingleton<AppShell>();
+
             // ViewModels
             builder.Services.AddTransient<UserViewModel>();
+            builder.Services.AddTransient<AsesoriasViewModel>();
+            builder.Services.AddTransient<MisAsesoriasViewModel>();
+            builder.Services.AddTransient<AgregarEditarAsesoriaViewModel>();
 
             // Vistas
             builder.Services.AddTransient<LoginView>();
+            builder.Services.AddTransient<AgendaView>();
             builder.Services.AddTransient<SignInView>();
-            builder.Services.AddSingleton<AppShell>();
             builder.Services.AddTransient<Main>();
-            builder.Services.AddTransient<MisAsesoriasView>(); // (Las crearás después)
-            builder.Services.AddTransient<AgendaView>(); // (Las crearás después)
+            builder.Services.AddTransient<MisAsesoriasView>();
+            builder.Services.AddTransient<AgregarEditarAsesoriaView>();
 
 #if DEBUG
             builder.Logging.AddDebug();

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Text;
 
 namespace AsesoriasCore.DTOs
@@ -33,7 +34,7 @@ namespace AsesoriasCore.DTOs
     }
     public class DetallesAsesoriaTutorDTO:DetallesAsesoriaDTO
     {
-        public IEnumerable<AlumnosInscritosDTO>? ListaAlumnos { get; set; }//Todos los alumnos con inscripciones con estado = pendiente o estado = aceptado
+        public List<AlumnosInscritosDTO>? ListaAlumnos { get; set; } = new();//Todos los alumnos con inscripciones con estado = pendiente o estado = aceptado
     }
 
 }

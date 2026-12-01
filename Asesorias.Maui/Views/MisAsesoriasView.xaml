@@ -1,76 +1,65 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Asesorias.Maui.ViewModels"
+             xmlns:converters="clr-namespace:Asesorias.Maui.Converters"
              x:Class="Asesorias.Maui.Views.MisAsesoriasView"
-             Title="MisAsesoriasView"         BackgroundColor="{StaticResource Background}">
-    <Grid>
-        <!-- ========================================== -->
-        <!-- 1. VISTA PRINCIPAL (Fondo)                 -->
-        <!-- ========================================== -->
-        <Grid RowDefinitions="Auto,*,Auto">
+             x:Name="MisAsesoriasPage"
+             Title="MisAsesoriasView" 
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="{StaticResource Background}"
+             x:DataType="vm:MisAsesoriasViewModel">
 
+    <ContentPage.Resources>
+        <converters:SolicitudesPendientesConverter x:Key="SolicitudesPendientesConverter" />
+        <converters:StringEqualsConverter x:Key="StringEqualsConverter" />
+    </ContentPage.Resources>
+
+    <Grid>
+        <Grid RowDefinitions="Auto,*,Auto">
             <!-- HEADER -->
             <Grid Grid.Row="0" ColumnDefinitions="Auto,*" Margin="16,24,16,16">
-                <Button Text="Nueva +" BackgroundColor="{StaticResource Success}" TextColor="White" FontAttributes="Bold" CornerRadius="12" HeightRequest="40" Padding="16,0" HorizontalOptions="Start" />
-
-                <!-- Emoji Button -->
+                <Button Text="Nueva +" Command="{Binding NuevoCommand}" BackgroundColor="{StaticResource Success}" TextColor="White" FontAttributes="Bold" CornerRadius="12" HeightRequest="40" Padding="16,0" HorizontalOptions="Start" />
                 <Border Grid.Column="1" WidthRequest="56" HeightRequest="56" StrokeShape="RoundRectangle 28" BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource Border}" StrokeThickness="1" HorizontalOptions="End" VerticalOptions="Center">
                     <Border.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnEmojiTapped" />
+                        <TapGestureRecognizer Command="{Binding ToggleMenuCommand}" />
                     </Border.GestureRecognizers>
                     <Label Text="😂" FontSize="30" HorizontalOptions="Center" VerticalOptions="Center" />
                 </Border>
             </Grid>
 
-            <!-- LISTA DE TARJETAS (Con interactividad para abrir modal) -->
-            <ScrollView Grid.Row="1" Margin="16,0,16,0">
-                <VerticalStackLayout Spacing="12">
+            <!-- LISTA -->
+            <CollectionView Grid.Row="1" Margin="16,0,16,0" ItemsSource="{Binding MisAsesorias}">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="x:Object">
+                        <Border BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource Border}" StrokeThickness="1" StrokeShape="RoundRectangle 16" Padding="16" Margin="0,0,0,12">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding BindingContext.AbrirModalCommand, Source={x:Reference MisAsesoriasPage}}" CommandParameter="{Binding .}" />
+                            </Border.GestureRecognizers>
+                            <Border.Shadow>
+                                <Shadow Brush="#D9DCE2" Offset="0,4" Radius="8" Opacity="0.4" />
+                            </Border.Shadow>
+                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="6">
+                                <HorizontalStackLayout Grid.Row="0" Grid.Column="0" Spacing="6">
+                                    <Label Text="{Binding Fecha, StringFormat='{0:dd MMMM}'}" FontSize="12" TextColor="{StaticResource TextSecondary}" />
+                                    <Label Text="🕒" FontSize="12" TextColor="{StaticResource TextSecondary}" />
+                                    <Label Text="{Binding Hora, StringFormat='{0}:00 pm'}" FontSize="12" TextColor="{StaticResource TextSecondary}" />
+                                </HorizontalStackLayout>
+                                <Label Grid.Row="1" Grid.Column="0" Text="{Binding Materia}" FontSize="20" FontAttributes="Bold" TextColor="{StaticResource TextPrimary}" Margin="0,4,0,0"/>
 
-                    <!-- TARJETA 1 -->
-                    <Border BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource Border}" StrokeThickness="1" StrokeShape="RoundRectangle 16" Padding="16">
-                        <Border.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="OnCardTapped" />
-                        </Border.GestureRecognizers>
-                        <Border.Shadow>
-                            <Shadow Brush="#D9DCE2" Offset="0,4" Radius="8" Opacity="0.4" />
-                        </Border.Shadow>
-                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="6">
-                            <HorizontalStackLayout Grid.Row="0" Grid.Column="0" Spacing="6">
-                                <Label Text="19 noviembre" FontSize="12" TextColor="{StaticResource TextSecondary}" />
-                                <Label Text="🕒" FontSize="12" TextColor="{StaticResource TextSecondary}" />
-                                <Label Text="15:00 pm" FontSize="12" TextColor="{StaticResource TextSecondary}" />
-                            </HorizontalStackLayout>
-                            <Label Grid.Row="1" Grid.Column="0" Text="Calculo Integral" FontSize="20" FontAttributes="Bold" Margin="0,4,0,0"/>
-                            <VerticalStackLayout Grid.Row="0" Grid.RowSpan="3" Grid.Column="1" Spacing="8" VerticalOptions="Center">
-                                <Button Text="Editar" BackgroundColor="{StaticResource Warning}" TextColor="White" FontAttributes="Bold" CornerRadius="8" HeightRequest="32" WidthRequest="90" />
-                                <Button Text="Cancelar" BackgroundColor="{StaticResource Error}" TextColor="White" FontAttributes="Bold" CornerRadius="8" HeightRequest="32" WidthRequest="90" />
-                            </VerticalStackLayout>
-                        </Grid>
-                    </Border>
+                                <!-- ALERTA DE SOLICITUDES PENDIENTES -->
+                                <Label Grid.Row="2" Grid.Column="0" Text="{Binding ., Converter={StaticResource SolicitudesPendientesConverter}}" 
+                                       FontSize="12" TextColor="{StaticResource Warning}" FontAttributes="Bold" />
 
-                    <!-- TARJETA 2 -->
-                    <Border BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource Border}" StrokeThickness="1" StrokeShape="RoundRectangle 16" Padding="16">
-                        <Border.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="OnCardTapped" />
-                        </Border.GestureRecognizers>
-                        <Border.Shadow>
-                            <Shadow Brush="#D9DCE2" Offset="0,4" Radius="8" Opacity="0.4" />
-                        </Border.Shadow>
-                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="6">
-                            <HorizontalStackLayout Grid.Row="0" Grid.Column="0" Spacing="6">
-                                <Label Text="19 noviembre" FontSize="12" TextColor="{StaticResource TextSecondary}" />
-                                <Label Text="🕒" FontSize="12" TextColor="{StaticResource TextSecondary}" />
-                                <Label Text="15:00 pm" FontSize="12" TextColor="{StaticResource TextSecondary}" />
-                            </HorizontalStackLayout>
-                            <Label Grid.Row="1" Grid.Column="0" Text="Calculo Integral" FontSize="20" FontAttributes="Bold" Margin="0,4,0,0"/>
-                            <VerticalStackLayout Grid.Row="0" Grid.RowSpan="2" Grid.Column="1" Spacing="8" VerticalOptions="Center">
-                                <Button Text="Editar" BackgroundColor="{StaticResource Warning}" TextColor="White" FontAttributes="Bold" CornerRadius="8" HeightRequest="32" WidthRequest="90" />
-                                <Button Text="Cancelar" BackgroundColor="{StaticResource Error}" TextColor="White" FontAttributes="Bold" CornerRadius="8" HeightRequest="32" WidthRequest="90" />
-                            </VerticalStackLayout>
-                        </Grid>
-                    </Border>
-                </VerticalStackLayout>
-            </ScrollView>
+                                <VerticalStackLayout Grid.Row="0" Grid.RowSpan="3" Grid.Column="1" Spacing="8" VerticalOptions="Center">
+                                    <Button Text="Editar" Command="{Binding BindingContext.EditarCommand, Source={x:Reference MisAsesoriasPage}}" CommandParameter="{Binding .}" BackgroundColor="{StaticResource Warning}" TextColor="White" FontAttributes="Bold" CornerRadius="8" HeightRequest="32" WidthRequest="90" />
+                                    <Button Text="Cancelar" Command="{Binding BindingContext.EliminarCommand, Source={x:Reference MisAsesoriasPage}}" CommandParameter="{Binding .}" BackgroundColor="{StaticResource Error}" TextColor="White" FontAttributes="Bold" CornerRadius="8" HeightRequest="32" WidthRequest="90" />
+                                </VerticalStackLayout>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
 
             <!-- BOTTOM NAV -->
             <Border Grid.Row="2" BackgroundColor="#F4F5F7" Stroke="{StaticResource Border}" StrokeThickness="1" StrokeShape="Rectangle" Padding="16,10">
@@ -82,116 +71,109 @@
                         <Border.Shadow>
                             <Shadow Brush="#D9DCE2" Offset="4,4" Radius="10" Opacity="0.3" />
                         </Border.Shadow>
-                        <Label Text="🏠" FontSize="24" HorizontalOptions="Center" VerticalOptions="Center" />
+                        <Label Text="🏠" FontSize="24" HorizontalOptions="Center" VerticalOptions="Center">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding GoToMainCommand}" />
+                            </Label.GestureRecognizers>
+                        </Label>
                     </Border>
-                    <Label Grid.Column="2" Text="Mi agenda" FontSize="15" TextColor="{StaticResource TextSecondary}" HorizontalOptions="Center" VerticalOptions="Center" />
+                    <Label Grid.Column="2" Text="Mi agenda" FontSize="15" TextColor="{StaticResource TextSecondary}" HorizontalOptions="Center" VerticalOptions="Center">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding GoToAgendaCommand}" />
+                        </Label.GestureRecognizers>
+                    </Label>
                 </Grid>
             </Border>
         </Grid>
 
-        <!-- ========================================== -->
-        <!-- 2. MENÚ DESPLEGABLE DEL EMOJI              -->
-        <!-- ========================================== -->
-        <Grid x:Name="MenuOverlay" IsVisible="False" ZIndex="99">
+        <!-- MENÚ EMOJI -->
+        <Grid IsVisible="{Binding IsMenuVisible}" ZIndex="99">
             <BoxView Color="Transparent">
                 <BoxView.GestureRecognizers>
-                    <TapGestureRecognizer Tapped="OnOverlayTapped" />
+                    <TapGestureRecognizer Command="{Binding ToggleMenuCommand}" />
                 </BoxView.GestureRecognizers>
             </BoxView>
             <Border BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource Border}" StrokeThickness="1" StrokeShape="RoundRectangle 12" Padding="16,10" HorizontalOptions="End" VerticalOptions="Start" WidthRequest="120" Margin="0,90,16,0">
                 <Border.Shadow>
                     <Shadow Brush="#D9DCE2" Offset="0,4" Radius="8" Opacity="0.5" />
                 </Border.Shadow>
-                <Button Text="Log out" BackgroundColor="Transparent" TextColor="{StaticResource TextPrimary}" FontSize="14" FontAttributes="Bold" HorizontalOptions="Center" />
+                <Button Text="Log out" Command="{Binding LogoutCommand}" BackgroundColor="Transparent" TextColor="{StaticResource TextPrimary}" FontSize="14" FontAttributes="Bold" HorizontalOptions="Center" />
             </Border>
         </Grid>
 
-        <!-- ========================================== -->
-        <!-- 3. MODAL DE DETALLE (Overlay flotante)     -->
-        <!-- ========================================== -->
-        <Grid x:Name="ModalOverlay" IsVisible="False" ZIndex="100">
+      
 
-            <!-- Fondo semitransparente para cerrar -->
+        <!-- MODAL DETALLE -->
+        <Grid IsVisible="{Binding IsModalVisible}" ZIndex="100">
             <BoxView Color="#80000000">
                 <BoxView.GestureRecognizers>
-                    <TapGestureRecognizer Tapped="OnModalBackgroundTapped" />
+                    <TapGestureRecognizer Command="{Binding CerrarModalCommand}" />
                 </BoxView.GestureRecognizers>
             </BoxView>
 
-            <!-- Tarjeta del Modal -->
-            <Border VerticalOptions="Center" HorizontalOptions="Center" Margin="20, 40, 20, 40"
-                BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource TextPrimary}" StrokeThickness="1.5" StrokeShape="RoundRectangle 16" Padding="20">
+            <!-- Quitamos el MaximumHeightRequest para que se ajuste a su contenido -->
+            <Border VerticalOptions="Center" HorizontalOptions="Center" Margin="20, 40, 20, 40" 
+                    BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource TextPrimary}" 
+                    StrokeThickness="1.5" StrokeShape="RoundRectangle 16" Padding="20">
 
-                <VerticalStackLayout Spacing="12" VerticalOptions="Center">
+                <ScrollView>
+                    <VerticalStackLayout Spacing="12">
+                        <!-- TÍTULO Y HORA -->
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Text="{Binding AsesoriaSeleccionada.Materia}" FontSize="24" FontAttributes="Bold" TextColor="{StaticResource TextPrimary}" />
+                            <Label Grid.Column="1" Text="{Binding AsesoriaSeleccionada.Hora, StringFormat='{0}:00 pm'}" FontSize="16" TextColor="{StaticResource TextPrimary}" VerticalOptions="End" />
+                        </Grid>
 
-                    <!-- Header: Título y Hora -->
-                    <Grid ColumnDefinitions="*,Auto">
-                        <Label Text="Calculo Integral" FontSize="24" FontAttributes="Bold" />
-                        <Label Grid.Column="1" Text="15:00 pm" FontSize="16" VerticalOptions="End" />
-                    </Grid>
+                        <!-- FECHA Y LUGAR -->
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Text="{Binding AsesoriaSeleccionada.Fecha, StringFormat='{0:dd MMMM}'}" FontSize="14" TextColor="{StaticResource TextPrimary}" />
+                            <Label Grid.Column="1" Text="{Binding AsesoriaSeleccionada.Lugar}" FontSize="14" TextColor="{StaticResource TextPrimary}" />
+                        </Grid>
 
-                    <!-- Fecha y Lugar -->
-                    <Grid ColumnDefinitions="*,Auto">
-                        <Label Text="19  noviembre" FontSize="14" />
-                        <Label Grid.Column="1" Text="Laboratorio CCA3" FontSize="14" />
-                    </Grid>
+                        <!-- DESCRIPCIÓN -->
+                        <Label Text="{Binding AsesoriaSeleccionada.Descripcion}" FontSize="10" TextColor="{StaticResource TextSecondary}" HorizontalTextAlignment="Center" Margin="0,8,0,0" />
 
-                    <!-- Descripción -->
-                    <Label Text="Lorem ipsum dolor sit amet, consectetur adipiscing elit. Morbi vitae viverra augue, eget laoreet arcu. Duis euismod sem nisl, eu facilisis augue vestibulum ut. Nullam dui lorem, convallis et iaculis id, placerat a ante. Cras sed convallis metus. Integer mollis magna orci, in dignissim ex interdum sed. Curabitur consequat mollis dolor" 
-                       FontSize="10" TextColor="{StaticResource TextSecondary}" HorizontalTextAlignment="Center" Margin="0,8,0,0" />
+                        <!-- CUPOS -->
+                        <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0">
+                            <Label Text="Alumnos" FontSize="16" TextColor="{StaticResource TextPrimary}" />
+                            <Label Grid.Column="1" Text="{Binding AsesoriaSeleccionada.NumeroAlumnos, StringFormat='{0}/{1} cupos'}" FontSize="14" TextColor="{StaticResource TextPrimary}" />
+                        </Grid>
 
-                    <!-- Header Alumnos -->
-                    <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0">
-                        <Label Text="Alumnos" FontSize="16" />
-                        <Label Grid.Column="1" Text="8/10 cupos" FontSize="14" />
-                    </Grid>
+                        <!-- LISTA DE ALUMNOS -->
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding AsesoriaSeleccionada.ListaAlumnos}" Spacing="8">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="x:Object">
+                                    <Border BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource TextPrimary}" StrokeThickness="1" StrokeShape="RoundRectangle 6" Padding="10,6">
+                                        <Grid ColumnDefinitions="Auto,*,Auto">
+                                            <Label Text="👤" FontSize="16" VerticalOptions="Center" Margin="0,0,8,0"/>
+                                            <Label Grid.Column="1" Text="{Binding Nombre}" FontSize="14" FontAttributes="Bold" VerticalOptions="Center" TextColor="{StaticResource TextPrimary}" />
 
-                    <!-- Lista de Alumnos -->
-                    <VerticalStackLayout Spacing="8">
-                        <!-- Alumno 1 (Pendiente) -->
-                        <Border BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource TextPrimary}" StrokeThickness="1" StrokeShape="RoundRectangle 6" Padding="10,6">
-                            <Grid ColumnDefinitions="Auto,*,Auto">
-                                <Label Text="👤" FontSize="16" VerticalOptions="Center" Margin="0,0,8,0"/>
-                                <Label Grid.Column="1" Text="Jared Abisai" FontSize="14" FontAttributes="Bold" VerticalOptions="Center" />
-                                <HorizontalStackLayout Grid.Column="2" Spacing="6">
-                                    <Button Text="Aceptar" Style="{StaticResource BtnAceptar}" />
-                                    <Button Text="Rechazar" Style="{StaticResource BtnRechazar}" />
-                                </HorizontalStackLayout>
-                            </Grid>
-                        </Border>
+                                            <HorizontalStackLayout Grid.Column="2" Spacing="6" IsVisible="{Binding EstadoInscripcion, Converter={StaticResource StringEqualsConverter}, ConverterParameter='Pendiente'}">
+                                                <Button Text="Aceptar" Command="{Binding BindingContext.AceptarSolicitudCommand, Source={x:Reference MisAsesoriasPage}}" CommandParameter="{Binding .}" Style="{StaticResource BtnAceptar}" />
+                                                <Button Text="Rechazar" Command="{Binding BindingContext.RechazarSolicitudCommand, Source={x:Reference MisAsesoriasPage}}" CommandParameter="{Binding .}" Style="{StaticResource BtnRechazar}" />
+                                            </HorizontalStackLayout>
 
-                        <!-- Alumno 2 (Aceptado) -->
-                        <Border BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource TextPrimary}" StrokeThickness="1" StrokeShape="RoundRectangle 6" Padding="10,6">
-                            <Grid ColumnDefinitions="Auto,*,Auto">
-                                <Label Text="👤" FontSize="16" VerticalOptions="Center" Margin="0,0,8,0"/>
-                                <Label Grid.Column="1" Text="Jared Abisai" FontSize="14" FontAttributes="Bold" VerticalOptions="Center" />
-                                <Border Grid.Column="2" BackgroundColor="{StaticResource SuccessSoft}" StrokeThickness="0" StrokeShape="RoundRectangle 4" Padding="12,4">
-                                    <Label Text="• Aceptado" TextColor="{StaticResource Success}" FontSize="12" VerticalOptions="Center" />
-                                </Border>
-                            </Grid>
-                        </Border>
+                                            <Border Grid.Column="2" BackgroundColor="{StaticResource SuccessSoft}" StrokeThickness="0" StrokeShape="RoundRectangle 4" Padding="12,4" IsVisible="{Binding EstadoInscripcion, Converter={StaticResource StringEqualsConverter}, ConverterParameter='Aceptado'}">
+                                                <Label Text="• Aceptado" TextColor="{StaticResource Success}" FontSize="12" VerticalOptions="Center" />
+                                            </Border>
 
-                        <!-- Alumno 3 (Aceptado) -->
-                        <Border BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource TextPrimary}" StrokeThickness="1" StrokeShape="RoundRectangle 6" Padding="10,6">
-                            <Grid ColumnDefinitions="Auto,*,Auto">
-                                <Label Text="👤" FontSize="16" VerticalOptions="Center" Margin="0,0,8,0"/>
-                                <Label Grid.Column="1" Text="Jared Abisai" FontSize="14" FontAttributes="Bold" VerticalOptions="Center" />
-                                <Border Grid.Column="2" BackgroundColor="{StaticResource SuccessSoft}" StrokeThickness="0" StrokeShape="RoundRectangle 4" Padding="12,4">
-                                    <Label Text="• Aceptado" TextColor="{StaticResource Success}" FontSize="12" VerticalOptions="Center" />
-                                </Border>
-                            </Grid>
-                        </Border>
+                                            <Border Grid.Column="2" BackgroundColor="{StaticResource Error}" StrokeThickness="0" StrokeShape="RoundRectangle 4" Padding="12,4" IsVisible="{Binding EstadoInscripcion, Converter={StaticResource StringEqualsConverter}, ConverterParameter='Rechazado'}">
+                                                <Label Text="• Rechazado" TextColor="White" FontSize="12" VerticalOptions="Center" />
+                                            </Border>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+
+                        <!-- BOTONES -->
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="12" Margin="0,12,0,0">
+                            <Button Text="Editar" Command="{Binding BindingContext.EditarCommand, Source={x:Reference MisAsesoriasPage}}" CommandParameter="{Binding AsesoriaSeleccionada}" BackgroundColor="{StaticResource Warning}" TextColor="White" FontAttributes="Bold" CornerRadius="8" HeightRequest="45" />
+                            <Button Grid.Column="1" Text="Cancelar" Command="{Binding BindingContext.EliminarCommand, Source={x:Reference MisAsesoriasPage}}" CommandParameter="{Binding AsesoriaSeleccionada}" BackgroundColor="{StaticResource Error}" TextColor="White" FontAttributes="Bold" CornerRadius="8" HeightRequest="45" />
+                        </Grid>
                     </VerticalStackLayout>
-
-                    <!-- Botones Principales -->
-                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12" Margin="0,12,0,0">
-                        <Button Text="Editar" BackgroundColor="{StaticResource Warning}" TextColor="White" FontAttributes="Bold" CornerRadius="8" HeightRequest="45" />
-                        <Button Grid.Column="1" Text="Cancelar" BackgroundColor="{StaticResource Error}" TextColor="White" FontAttributes="Bold" CornerRadius="8" HeightRequest="45" />
-                    </Grid>
-
-                </VerticalStackLayout>
+                </ScrollView>
             </Border>
         </Grid>
-
     </Grid>
 </ContentPage>

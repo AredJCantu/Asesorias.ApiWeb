@@ -11,6 +11,7 @@ namespace Asesorias.Maui.ViewModels
     public class AsesoriasViewModel : BaseViewModel
     {
         private readonly IAsesoriaService _asesoriaService;
+        private readonly ISessionService sesionServices;
 
         public ObservableCollection<DetallesAsesoriaDTO> AsesoriasFiltradas { get; set; } = new();
         private List<DetallesAsesoriaDTO> _todasLasAsesorias = new();
@@ -25,6 +26,7 @@ namespace Asesorias.Maui.ViewModels
 
         // Propiedades del Modal
         private DetallesAsesoriaDTO _asesoriaSeleccionada=new();
+        public ObservableCollection<InscripcionDTO> MiAgenda { get; set; } = new();
         public DetallesAsesoriaDTO AsesoriaSeleccionada { get => _asesoriaSeleccionada; set => SetProperty(ref _asesoriaSeleccionada, value); }
 
         private bool _isModalVisible;
@@ -34,6 +36,8 @@ namespace Asesorias.Maui.ViewModels
         public bool IsMenuVisible { get => _isMenuVisible; set => SetProperty(ref _isMenuVisible, value); }
 
         // Comandos
+        public ICommand LoadAgendaCommand { get; }
+        public ICommand CancelarInscripcionCommand { get; }
         public ICommand LoadCommand { get; }
         public ICommand AbrirModalCommand { get; }
         public ICommand CerrarModalCommand { get; }
@@ -44,20 +48,54 @@ namespace Asesorias.Maui.ViewModels
         public ICommand GoToMisAsesoriasCommand { get; }
         public ICommand GoToAgendaCommand { get; }
 
-        public AsesoriasViewModel(IAsesoriaService asesoriaService)
+        public AsesoriasViewModel(IAsesoriaService asesoriaService,ISessionService sesionServices)
         {
             _asesoriaService = asesoriaService;
-
+            this.sesionServices = sesionServices;
             LoadCommand = new Command(async () => await LoadData());
             AbrirModalCommand = new Command<DetallesAsesoriaDTO>(AbrirModal);
             CerrarModalCommand = new Command(() => IsModalVisible = false);
             InscribirseCommand = new Command(async () => await Inscribirse());
             LogoutCommand = new Command(async () => await Logout());
             ToggleMenuCommand = new Command(() => IsMenuVisible = !IsMenuVisible);
-
+            LoadAgendaCommand = new Command(async () => await LoadAgenda());
+            CancelarInscripcionCommand = new Command<InscripcionDTO>(async (i) => await CancelarInscripcion(i));
             GoToMainCommand = new Command(async () => await Shell.Current.GoToAsync("//main"));
             GoToMisAsesoriasCommand = new Command(async () => await Shell.Current.GoToAsync("misasesorias"));
             GoToAgendaCommand = new Command(async () => await Shell.Current.GoToAsync("agenda"));
+        }
+        // 5. Agrega la lógica de carga y ordenamiento (Regla 4)
+        public async Task LoadAgenda()
+        {
+            if (sesionServices.CurrentUser == null) return;
+            IsBusy = true;
+
+            var lista = await _asesoriaService.GetMiAgendaAsync(sesionServices.CurrentUser.Nombre);
+
+            // Ordenar: Pendiente (1), Aceptado (2), Rechazado (3)
+            var listaOrdenada = lista.OrderBy(x =>
+            {
+                if (x.EstadoInscripcion == "Pendiente") return 1;
+                if (x.EstadoInscripcion == "Aceptado") return 2;
+                return 3;
+            }).ToList();
+
+            MiAgenda.Clear();
+            foreach (var item in listaOrdenada) MiAgenda.Add(item);
+
+            IsBusy = false;
+        }
+
+        private async Task CancelarInscripcion(InscripcionDTO inscripcion)
+        {
+            if (sesionServices.CurrentUser == null || inscripcion == null) return;
+
+            bool confirm = await Shell.Current.DisplayAlert("Cancelar Inscripción", $"¿Seguro que deseas cancelar tu inscripción a {inscripcion.Materia}?", "Sí", "No");
+            if (confirm)
+            {
+                await _asesoriaService.CancelarInscripcionAsync(inscripcion.Id, sesionServices.CurrentUser.Nombre);
+                await LoadAgenda(); // Recargar la lista
+            }
         }
 
         public async Task LoadData()

@@ -1,30 +1,19 @@
+using Asesorias.Maui.ViewModels;
+
 namespace Asesorias.Maui.Views;
 
 public partial class AgendaView : ContentPage
 {
-	public AgendaView()
-	{
-		InitializeComponent();
-	}
-    // Interactividad del Emoji
-    private void OnEmojiTapped(object sender, TappedEventArgs e)
+    private readonly AsesoriasViewModel _vm;
+    public AgendaView(AsesoriasViewModel vm)
     {
-        MenuOverlay.IsVisible = !MenuOverlay.IsVisible;
+        InitializeComponent();
+        BindingContext = _vm = vm;
+    }
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+        await _vm.LoadAgenda();
     }
 
-    private void OnOverlayTapped(object sender, TappedEventArgs e)
-    {
-        MenuOverlay.IsVisible = false;
-    }
-
-    // Interactividad del Modal
-    private void OnCardTapped(object sender, TappedEventArgs e)
-    {
-        ModalOverlay.IsVisible = true;
-    }
-
-    private void OnModalBackgroundTapped(object sender, TappedEventArgs e)
-    {
-        ModalOverlay.IsVisible = false;
-    }
 }

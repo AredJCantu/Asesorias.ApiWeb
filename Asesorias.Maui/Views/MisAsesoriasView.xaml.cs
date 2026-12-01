@@ -1,30 +1,20 @@
+using Asesorias.Maui.ViewModels;
+
 namespace Asesorias.Maui.Views;
 
 public partial class MisAsesoriasView : ContentPage
 {
-	public MisAsesoriasView()
+    private readonly MisAsesoriasViewModel _vm;
+
+    public MisAsesoriasView(MisAsesoriasViewModel vm)
 	{
 		InitializeComponent();
-	}
-    // 1. Interactividad del menú del Emoji
-    private void OnEmojiTapped(object sender, TappedEventArgs e)
-    {
-        MenuOverlay.IsVisible = !MenuOverlay.IsVisible;
+        this._vm = vm;
+        BindingContext=vm;
     }
-
-    private void OnOverlayTapped(object sender, TappedEventArgs e)
+    protected override async void OnAppearing()
     {
-        MenuOverlay.IsVisible = false;
-    }
-
-    // 2 & 3. Interactividad del Modal de Detalle
-    private void OnCardTapped(object sender, TappedEventArgs e)
-    {
-        ModalOverlay.IsVisible = true;
-    }
-
-    private void OnModalBackgroundTapped(object sender, TappedEventArgs e)
-    {
-        ModalOverlay.IsVisible = false;
+        base.OnAppearing();
+        await _vm.LoadData(); // Recarga cada que entras a la vista
     }
 }

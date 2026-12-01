@@ -14,13 +14,13 @@ namespace Asesorias.Maui.Services
 
         public async Task<User> LoginAsync(string matricula, string password)
         {
-            await Task.Delay(500); // Simula latencia de red
+            await Task.Delay(0); // Simula latencia de red
             return _users.FirstOrDefault(u => u.Matricula == matricula && u.Password == password);
         }
 
         public async Task<bool> RegisterAsync(User user)
         {
-            await Task.Delay(500);
+            await Task.Delay(0);
             if (_users.Any(u => u.Matricula == user.Matricula)) return false;
             _users.Add(user);
             return true;

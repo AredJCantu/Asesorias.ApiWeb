@@ -10,6 +10,7 @@ namespace Asesorias.Maui.ViewModels
     public class UserViewModel : BaseViewModel
     {
         private readonly IAuthService _authService;
+        private readonly ISessionService _sessionService;
         private string _error;
         private string _loginMatricula;
         private string _loginPassword;
@@ -47,13 +48,14 @@ namespace Asesorias.Maui.ViewModels
         public ICommand GoToRegisterCommand { get; }
         public ICommand GoToLoginCommand { get; }
 
-        public UserViewModel(IAuthService authService)
+        public UserViewModel(IAuthService authService, ISessionService sessionService)
         {
             _authService = authService;
             LoginCommand = new Command(async () => await Login());
             RegisterCommand = new Command(async () => await Register());
             GoToRegisterCommand = new Command(async () => await Shell.Current.GoToAsync("register"));
             GoToLoginCommand = new Command(async () => await Shell.Current.GoToAsync(".."));
+            _sessionService = sessionService;
         }
 
         private async Task Login()
@@ -74,7 +76,7 @@ namespace Asesorias.Maui.ViewModels
             {
                 if (user != null)
                 {
-                    // Navega al Main
+                    _sessionService.CurrentUser = user; // <-- GUARDAMOS LA SESIÓN
                     await Shell.Current.GoToAsync("//main");
                 }
             }
