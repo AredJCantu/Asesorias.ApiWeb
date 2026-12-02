@@ -45,7 +45,7 @@ namespace AsesoriasAPI.Controllers
         {
             var response = await tokens.RefrescarAsync(dto.RefreshToken);
             if (response == null)
-                return Unauthorized(new[] { "El refresh token no es válido o expiró. Inicia sesión de nuevo." });
+                return BadRequest(new[] { "El refresh token no es válido o expiró. Inicia sesión de nuevo." });
 
             return Ok(response);
         }

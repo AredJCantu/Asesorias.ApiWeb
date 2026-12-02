@@ -12,7 +12,7 @@ namespace Asesorias.Maui.Helpers
         {
             get
             {
-                return "https://localhost:44319/";
+                return "https://q38kq9sr-44359.use2.devtunnels.ms/";
             }
         }
     }

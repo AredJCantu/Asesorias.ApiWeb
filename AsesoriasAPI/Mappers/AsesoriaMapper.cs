@@ -57,7 +57,8 @@ public static class AsesoriaMapper
     {
         return new Asesoria
         {
-            Materia = CatalogoMaterias.Normalizar(dto.Materia)!,
+            //Materia = CatalogoMaterias.Normalizar(dto.Materia)!,
+            Materia = dto.Materia,
             Fecha = dto.Fecha!.Value,
             Hora = dto.Hora!.Value,
             Lugar = dto.Lugar!.Trim(),

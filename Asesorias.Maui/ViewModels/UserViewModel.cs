@@ -1,5 +1,10 @@
-﻿using Asesorias.Maui.Models;
+﻿
+using Asesorias.Maui.Helpers;
+using Asesorias.Maui.Models;
 using Asesorias.Maui.Services;
+using AsesoriasCore.Common;
+using AsesoriasCore.DTOs;
+using AsesoriasCore.Validators;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -9,8 +14,9 @@ namespace Asesorias.Maui.ViewModels
 {
     public class UserViewModel : BaseViewModel
     {
-        private readonly IAuthService _authService;
-        private readonly ISessionService _sessionService;
+        private readonly UsersService _userService;
+        private readonly LoginValidator loginValidator;
+        private readonly RegistroValidator registerValidator;
         private string _error;
         private string _loginMatricula;
         private string _loginPassword;
@@ -25,7 +31,7 @@ namespace Asesorias.Maui.ViewModels
             set
             {
                 SetProperty(ref _error, value);
-                OnPropertyChanged(nameof(HasError)); // <--- Agrega esto
+                OnPropertyChanged(nameof(HasError)); 
             }
         }
 
@@ -33,14 +39,22 @@ namespace Asesorias.Maui.ViewModels
         public bool HasError => !string.IsNullOrEmpty(Error);
 
         // Propiedades Login
-        public string LoginMatricula { get => _loginMatricula; set => SetProperty(ref _loginMatricula, value); }
-        public string LoginPassword { get => _loginPassword; set => SetProperty(ref _loginPassword, value); }
+        private LoginDTO? _AlumnoLogin=new();
+
+        public LoginDTO? AlumnoLogin
+        {
+            get { return _AlumnoLogin; }
+            set { SetProperty(ref _AlumnoLogin, value); }
+        }
 
         // Propiedades Registro
-        public string RegisterNombre { get => _registerNombre; set => SetProperty(ref _registerNombre, value); }
-        public string RegisterMatricula { get => _registerMatricula; set => SetProperty(ref _registerMatricula, value); }
-        public string RegisterPassword { get => _registerPassword; set => SetProperty(ref _registerPassword, value); }
-        public string RegisterConfirmPassword { get => _registerConfirmPassword; set => SetProperty(ref _registerConfirmPassword, value); }
+        private RegistroDTO? _newAlumno;
+
+        public RegistroDTO? NewAlumno
+        {
+            get { return _newAlumno; }
+            set { SetProperty(ref _newAlumno, value); }
+        }
 
         // Comandos
         public ICommand LoginCommand { get; }
@@ -48,74 +62,94 @@ namespace Asesorias.Maui.ViewModels
         public ICommand GoToRegisterCommand { get; }
         public ICommand GoToLoginCommand { get; }
 
-        public UserViewModel(IAuthService authService, ISessionService sessionService)
+        public UserViewModel(UsersService userService, LoginValidator loginValidator, RegistroValidator registerValidator)
         {
-            _authService = authService;
+            _userService = userService;
+            this.loginValidator = loginValidator;
+            this.registerValidator = registerValidator;
             LoginCommand = new Command(async () => await Login());
             RegisterCommand = new Command(async () => await Register());
-            GoToRegisterCommand = new Command(async () => await Shell.Current.GoToAsync("register"));
-            GoToLoginCommand = new Command(async () => await Shell.Current.GoToAsync(".."));
-            _sessionService = sessionService;
+            GoToRegisterCommand = new Command(async ()=> await GoToRegister());
+            GoToLoginCommand = new Command(async () => await GoToLogin());
+            
+        }
+        async Task GoToRegister()
+        {
+            NewAlumno = new();
+            await Shell.Current.GoToAsync("register");
+        }
+        async Task GoToLogin()
+        {
+            AlumnoLogin = new();
+            await Shell.Current.GoToAsync("..");
         }
 
         private async Task Login()
         {
-            if (string.IsNullOrWhiteSpace(LoginMatricula) || string.IsNullOrWhiteSpace(LoginPassword))
+
+            try
             {
-                Error = "Por favor, ingresa tu matrícula y contraseña.";
-                return;
-            }
-
-            IsBusy = true;
-            Error = string.Empty;
-
-            var user = await _authService.LoginAsync(LoginMatricula, LoginPassword);
-            IsBusy = false;
-
-            if (user != null)
-            {
-                if (user != null)
+                Error = string.Empty;
+                if (AlumnoLogin != null)
                 {
-                    _sessionService.CurrentUser = user; // <-- GUARDAMOS LA SESIÓN
-                    await Shell.Current.GoToAsync("//main");
+                    var validation = loginValidator.Validate(AlumnoLogin);
+                    if (validation.IsValid)
+                    {
+                        IsBusy = true;
+                        
+
+                        var result = await _userService.Login(AlumnoLogin);
+                        IsBusy = false;
+
+                        if (result)
+                        {
+                            await Shell.Current.GoToAsync("//main");
+                            AlumnoLogin = new();
+                        }
+                        else
+                        {
+                            Error = string.Join("\n", validation.Errors);
+                        }
+                    }
                 }
             }
-            else
+            catch (ApiValidationException ex)
             {
-                Error = "Matrícula o contraseña incorrectas.";
+                Error = string.Join("\n", ex.Errores);
             }
         }
 
         private async Task Register()
         {
-            if (string.IsNullOrWhiteSpace(RegisterNombre) || string.IsNullOrWhiteSpace(RegisterMatricula) || string.IsNullOrWhiteSpace(RegisterPassword))
+            try
             {
-                Error = "Todos los campos son obligatorios.";
-                return;
-            }
+                if (NewAlumno != null)
+                {
+                    Error = string.Empty;
+                    var validation = registerValidator.Validate(NewAlumno);
 
-            if (RegisterPassword != RegisterConfirmPassword)
+                    IsBusy = true;
+                    
+                    var success = await _userService.Register(NewAlumno);
+                    IsBusy = false;
+
+                    if (success!=null)
+                    {
+                        await Shell.Current.DisplayAlert("Éxito", "Usuario registrado correctamente. Ya puedes iniciar sesión.", "Ok");
+                        await Shell.Current.GoToAsync(".."); // Regresa al Login
+                    }
+                    else
+                    {
+                        Error = string.Join("\n",validation.Errors);
+                    }
+                }
+
+            }
+            catch(ApiValidationException ex)
             {
-                Error = "Las contraseñas no coinciden.";
-                return;
+                Error = string.Join("\n",ex.Message);
             }
-
-            IsBusy = true;
-            Error = string.Empty;
-
-            var newUser = new User { Nombre = RegisterNombre, Matricula = RegisterMatricula, Password = RegisterPassword };
-            var success = await _authService.RegisterAsync(newUser);
-            IsBusy = false;
-
-            if (success)
-            {
-                await Shell.Current.DisplayAlert("Éxito", "Usuario registrado correctamente. Ya puedes iniciar sesión.", "Ok");
-                await Shell.Current.GoToAsync(".."); // Regresa al Login
-            }
-            else
-            {
-                Error = "La matrícula ya está registrada.";
-            }
+            
         }
     }
 }

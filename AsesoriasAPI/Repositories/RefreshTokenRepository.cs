@@ -8,8 +8,14 @@ namespace AsesoriasAPI.Repositories
     {
         public RefreshTokenRepository(AsesoriasContext context) : base(context)
         {
+            
         }
-
+        public async Task<RefreshToken?> GetToken(string token)
+        {
+            return await _dbSet
+                .Include(x => x.IdAlumnoNavigation)
+                .FirstOrDefaultAsync(x => x.TokenHash == token);
+        }
         public async Task<RefreshToken?> GetByHashAsync(string hash)
         {
             return await _dbSet

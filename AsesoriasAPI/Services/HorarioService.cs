@@ -26,6 +26,7 @@ public class HorarioService
         if (await _inscripciones.AsisteEnHorarioAsync(userId, fecha, hora, excluirAsesoriaId))
         {
             throw new ApiValidationException(
+                "IA"+
                 "Ya tienes una inscripción (pendiente o aceptada) en otra asesoría en esa misma fecha y hora.");
         }
     }

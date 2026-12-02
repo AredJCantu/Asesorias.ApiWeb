@@ -21,12 +21,20 @@ public class AsesoriaRepository : GenericRepository<Asesoria>
         var horaActual = ahora.Hour;
 
         var query = _dbSet
-            .Include(a => a.IdTutorNavigation)
-            .Include(a => a.Inscripcion)
-            .Where(a => a.Estado == EstadoAsesoria.Publicada
-                        && a.IdTutor != userId
-                        // fecha futura, o de hoy pero con hora que aún no llega
-                        && (a.Fecha > hoy || (a.Fecha == hoy && a.Hora > horaActual)));
+           .Include(a => a.IdTutorNavigation)
+           .Include(a => a.Inscripcion)
+           .Where(a => a.Estado == EstadoAsesoria.Publicada
+                       && a.IdTutor != userId
+                       
+                       );
+
+        //var query = _dbSet
+        //    .Include(a => a.IdTutorNavigation)
+        //    .Include(a => a.Inscripcion)
+        //    .Where(a => a.Estado == EstadoAsesoria.Publicada
+        //                && a.IdTutor != userId
+        //                // fecha futura, o de hoy pero con hora que aún no llega
+        //                && (a.Fecha > hoy || (a.Fecha == hoy && a.Hora > horaActual)));
 
         if (!string.IsNullOrWhiteSpace(materia))
         {

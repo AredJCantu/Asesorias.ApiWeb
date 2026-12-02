@@ -37,7 +37,7 @@ namespace AsesoriasAPI.Services
         {
             if (string.IsNullOrWhiteSpace(refreshToken)) return null;
 
-            var actual = await _repo.GetByHashAsync(Hash(refreshToken));
+            var actual = await _repo.GetToken(refreshToken);
             if (actual == null) return null;
 
             var ahora = DateTime.UtcNow;
@@ -66,7 +66,7 @@ namespace AsesoriasAPI.Services
         {
             if (string.IsNullOrWhiteSpace(refreshToken)) return;
 
-            var rt = await _repo.GetByHashAsync(Hash(refreshToken));
+            var rt = await _repo.GetToken(refreshToken);
             if (rt == null || rt.FechaRevocacion != null) return;
 
             rt.FechaRevocacion = DateTime.UtcNow;
@@ -93,13 +93,13 @@ namespace AsesoriasAPI.Services
         // crea el refresh token y guarda su hash
         private async Task<string> CrearRefreshAsync(int idAlumno)
         {
-            var token = Base64Url(RandomNumberGenerator.GetBytes(64));
+            var token = Guid.NewGuid().ToString();
             var ahora = DateTime.UtcNow;
 
             await _repo.AddAsync(new RefreshToken
             {
                 IdAlumno = idAlumno,
-                TokenHash = Hash(token),
+                TokenHash = token,
                 FechaCreacion = ahora,
                 FechaExpiracion = ahora.AddDays(DiasRefresh)
             });
@@ -131,8 +131,6 @@ namespace AsesoriasAPI.Services
         }
 
 
-        private static string Hash(string token)
-            => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token))).ToLowerInvariant();
 
         private static string Base64Url(byte[] bytes)
             => Convert.ToBase64String(bytes).Replace('+', '-').Replace('/', '_').TrimEnd('=');
