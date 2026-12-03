@@ -15,9 +15,41 @@ namespace Asesorias.Maui.Services
         public InscripcionesService(IHttpClientFactory factory)
         {
             _client = factory.CreateClient(ApiConfig.HttpClientName);
-            var token = GetToken().Result;
-            _client.DefaultRequestHeaders.Add("Authorization","Bearer"+token);
+            _ = InsertToken();
         }
+
+        private async Task InsertToken()   
+        {
+            var token = await GetToken();
+            _client.DefaultRequestHeaders.Add("Authorization", "Bearer " + token);
+        }
+
+        private async Task<HttpResponseMessage> SendAndRefreshAsync(Func<Task<HttpResponseMessage>> request)
+        {
+            await InsertToken();
+
+            var response = await request();
+            if (response.StatusCode == HttpStatusCode.Unauthorized)
+            {
+                var rtoken = await SecureStorage.GetAsync("RefreshToken");
+                var result = await _client.PostAsJsonAsync<RefreshRequestDTO>("api/auth/refresh", new RefreshRequestDTO() { RefreshToken = rtoken });
+                if (result.IsSuccessStatusCode)
+                {
+                    var dto = await result.Content.ReadFromJsonAsync<LoginResponseDTO>();
+
+                    if (dto != null)
+                    {
+                        await SecureStorage.SetAsync("RefreshToken", dto.RefreshToken);
+                        await SecureStorage.SetAsync("JwtToken", dto.Jwt);
+
+                        var token = await GetToken();
+                        return await request();
+                    }
+                }
+                return response;
+            }
+            return response;
+        }  
 
         public async Task<string> GetToken()
         {
@@ -29,7 +61,7 @@ namespace Asesorias.Maui.Services
         public async Task<List<InscripcionDTO>> GetAgendaAsync() {
             try
             {
-                var response = await _client.GetAsync("api/solicitudes/mias");
+                var response = await SendAndRefreshAsync(()=> _client.GetAsync("api/solicitudes/mias"));
                 if (!response.IsSuccessStatusCode)
                 {
                     throw await BuildExceptionAsync(response);
@@ -55,7 +87,7 @@ namespace Asesorias.Maui.Services
         public async Task<InscripcionDTO> PedirLugarAsync(int id) {
             try
             {
-                var response = await _client.PostAsync($"api/asesorias/{id}/solicitudes", null);
+                var response = await SendAndRefreshAsync(() => _client.PostAsync($"api/asesorias/{id}/solicitudes", null));
                 if (!response.IsSuccessStatusCode)
                 {
                     throw await BuildExceptionAsync(response);
@@ -82,7 +114,7 @@ namespace Asesorias.Maui.Services
         public async Task<AlumnosInscritosDTO> AceptarAsync(int id) {
             try
             {
-                var response = await _client.PostAsync($"solicitudes/{id}/aceptar", null);
+                var response = await SendAndRefreshAsync(() => _client.PutAsync($"api/solicitudes/{id}/aceptar", null));
                 if (!response.IsSuccessStatusCode)
                 {
                     throw await BuildExceptionAsync(response);
@@ -108,7 +140,7 @@ namespace Asesorias.Maui.Services
         {
             try
             {
-                var response = await _client.PostAsync($"solicitudes/{id}/rechazar", null);
+                var response = await SendAndRefreshAsync(() => _client.PutAsync($"api/solicitudes/{id}/rechazar", null));
                 if (!response.IsSuccessStatusCode)
                 {
                     throw await BuildExceptionAsync(response);
@@ -134,7 +166,7 @@ namespace Asesorias.Maui.Services
         {
             try
             {
-                var response = await _client.PostAsync($"solicitudes/{id}/cancelar", null);
+                var response = await SendAndRefreshAsync(() => _client.PutAsync($"api/solicitudes/{id}/cancelar", null));
                 if (!response.IsSuccessStatusCode)
                 {
                     throw await BuildExceptionAsync(response);

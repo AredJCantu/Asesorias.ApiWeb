@@ -1,23 +1,17 @@
-
 using Asesorias.Maui.ViewModels;
-
 namespace Asesorias.Maui.Views;
 
 public partial class Main : ContentPage
 {
-    private readonly AsesoriasViewModel vm;
-
+    private readonly AsesoriasViewModel _vm;
     public Main(AsesoriasViewModel vm)
-	{
-		InitializeComponent();
-        this.vm = vm;
-        BindingContext = vm;
+    {
+        InitializeComponent();
+        BindingContext = _vm = vm;
     }
     protected override async void OnAppearing()
     {
         base.OnAppearing();
-        // Cargar las asesorías cada vez que entramos a la vista
-        await vm.LoadData();
+        await _vm.LoadData();
     }
-
 }

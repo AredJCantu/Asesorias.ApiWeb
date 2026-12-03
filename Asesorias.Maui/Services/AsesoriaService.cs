@@ -15,8 +15,40 @@ namespace Asesorias.Maui.Services
         public AsesoriaService(IHttpClientFactory factory)
         {
             _client = factory.CreateClient(ApiConfig.HttpClientName);
-            string token = GetToken().Result;
-            _client.DefaultRequestHeaders.Add("Authorization", "Bearer"+token);
+            _ = InsertToken();
+        }
+
+        private async Task InsertToken()
+        {
+            var token = await GetToken();
+            _client.DefaultRequestHeaders.Add("Authorization", "Bearer " + token);
+        }
+
+        private async Task<HttpResponseMessage> SendAndRefreshAsync(Func<Task<HttpResponseMessage>> request)
+        {
+            await InsertToken();
+
+            var response = await request();
+            if (response.StatusCode == HttpStatusCode.Unauthorized)
+            {
+                var rtoken = await SecureStorage.GetAsync("RefreshToken");
+                var result = await _client.PostAsJsonAsync<RefreshRequestDTO>("api/auth/refresh", new RefreshRequestDTO() { RefreshToken = rtoken });
+                if (result.IsSuccessStatusCode)
+                {
+                    var dto = await result.Content.ReadFromJsonAsync<LoginResponseDTO>();
+
+                    if (dto != null)
+                    {
+                        await SecureStorage.SetAsync("RefreshToken", dto.RefreshToken);
+                        await SecureStorage.SetAsync("JwtToken", dto.Jwt);
+
+                        var token = await GetToken();
+                        return await request();
+                    }
+                }
+                return response;
+            }
+            return response;
         }
 
         public async Task<string> GetToken() {
@@ -24,10 +56,16 @@ namespace Asesorias.Maui.Services
             return token?? "";
         }
 
-        public async Task<List<AsesoriaDTO>> GetAllAsync() {
+        public async Task<List<AsesoriaDTO>> GetAllAsync(string? materia = null, DateOnly? fecha = null) {
             try
-            {
-                var response = await _client.GetAsync("api/asesorias");
+            {// Construimos la URL con los filtros opcionales
+                var url = "api/asesorias";
+                var queryParams = new List<string>();
+                if (!string.IsNullOrEmpty(materia)) queryParams.Add($"materia={materia}");
+                if (fecha.HasValue) queryParams.Add($"fecha={fecha.Value:yyyy-MM-dd}");
+                if (queryParams.Any()) url += "?" + string.Join("&", queryParams);
+
+                var response = await SendAndRefreshAsync(() => _client.GetAsync(url));
                 if (!response.IsSuccessStatusCode)
                 {
                     throw await BuildExceptionAsync(response);
@@ -48,10 +86,37 @@ namespace Asesorias.Maui.Services
                 throw new AsesoriasException("La solicitud excedió el tiempo de espera. Intente nuevamente.");
             }
         }
+
+        // 2. Agrega el nuevo método GetOfrecidasAsync
+        public async Task<List<DetallesAsesoriaTutorDTO>> GetOfrecidasAsync()
+        {
+            try
+            {
+                var response = await SendAndRefreshAsync(() => _client.GetAsync("api/asesorias/ofrecidas"));
+                if (!response.IsSuccessStatusCode)
+                {
+                    throw await BuildExceptionAsync(response);
+                }
+                var data = await response.Content.ReadFromJsonAsync<List<DetallesAsesoriaTutorDTO>>();
+                return data ?? [];
+            }
+            catch (JsonException)
+            {
+                throw new AsesoriasException("El servidor devolvió una respuesta no válida.");
+            }
+            catch (HttpRequestException)
+            {
+                throw new AsesoriasException("No se pudo conectar con el servidor. Verifique su conexión de red.");
+            }
+            catch (TaskCanceledException)
+            {
+                throw new AsesoriasException("La solicitud excedió el tiempo de espera. Intente nuevamente.");
+            }
+        }  
         public async Task<DetallesAsesoriaDTO> PostAsync(CreateEditAsesoriaDTO dto) {
             try
             {
-                var response = await _client.PostAsJsonAsync<CreateEditAsesoriaDTO>("api/asesorias",dto);
+                var response = await SendAndRefreshAsync(()=> _client.PostAsJsonAsync<CreateEditAsesoriaDTO>("api/asesorias",dto));
                 if (!response.IsSuccessStatusCode) {
                     throw await BuildExceptionAsync(response);
                 }
@@ -75,7 +140,7 @@ namespace Asesorias.Maui.Services
         public async Task<DetallesAsesoriaDTO> UpdateAsync(int id,CreateEditAsesoriaDTO dto) {
             try
             {
-                var response = await _client.PutAsJsonAsync<CreateEditAsesoriaDTO>($"api/asesorias/{id}", dto);
+                var response = await SendAndRefreshAsync(()=>_client.PutAsJsonAsync<CreateEditAsesoriaDTO>($"api/asesorias/{id}", dto));
 
                 if (response.StatusCode == HttpStatusCode.NotFound)
                     throw new AsesoriasException("La asesoría que intenta actualizar ya no existe.");
@@ -104,7 +169,7 @@ namespace Asesorias.Maui.Services
         public async Task<DetallesAsesoriaDTO> CancelarAsync(int id) {
             try
             {
-                var response = await _client.PutAsync($"api/asesorias/{id}/cancelar",null);
+                var response = await  SendAndRefreshAsync(() => _client.PutAsync($"api/asesorias/{id}/cancelar", null));
 
                 if (response.StatusCode == HttpStatusCode.NotFound)
                     throw new AsesoriasException("La asesoría que intenta actualizar ya no existe.");
@@ -135,7 +200,7 @@ namespace Asesorias.Maui.Services
         {
             try
             {
-                var response = await _client.PutAsJsonAsync<int>($"api/asesorias/{id}/realizada", id);
+                var response = await SendAndRefreshAsync(() => _client.PutAsJsonAsync<int>($"api/asesorias/{id}/realizada", id));
 
                 if (response.StatusCode == HttpStatusCode.NotFound)
                     throw new AsesoriasException("La asesoría que intenta actualizar ya no existe.");

@@ -1,5 +1,4 @@
 using Asesorias.Maui.ViewModels;
-
 namespace Asesorias.Maui.Views;
 
 public partial class AgendaView : ContentPage
@@ -15,5 +14,4 @@ public partial class AgendaView : ContentPage
         base.OnAppearing();
         await _vm.LoadAgenda();
     }
-
 }

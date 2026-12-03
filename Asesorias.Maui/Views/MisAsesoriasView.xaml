@@ -8,7 +8,7 @@
              Title="MisAsesoriasView" 
              Shell.NavBarIsVisible="False"
              BackgroundColor="{StaticResource Background}"
-             x:DataType="vm:MisAsesoriasViewModel">
+             x:DataType="vm:AsesoriasViewModel">
 
     <ContentPage.Resources>
         <converters:SolicitudesPendientesConverter x:Key="SolicitudesPendientesConverter" />
@@ -48,12 +48,11 @@
                                 <Label Grid.Row="1" Grid.Column="0" Text="{Binding Materia}" FontSize="20" FontAttributes="Bold" TextColor="{StaticResource TextPrimary}" Margin="0,4,0,0"/>
 
                                 <!-- ALERTA DE SOLICITUDES PENDIENTES -->
-                                <Label Grid.Row="2" Grid.Column="0" Text="{Binding ., Converter={StaticResource SolicitudesPendientesConverter}}" 
-                                       FontSize="12" TextColor="{StaticResource Warning}" FontAttributes="Bold" />
+                                <Label Grid.Row="2" Grid.Column="0" Text="{Binding ., Converter={StaticResource SolicitudesPendientesConverter}}" FontSize="12" TextColor="{StaticResource Warning}" FontAttributes="Bold" />
 
                                 <VerticalStackLayout Grid.Row="0" Grid.RowSpan="3" Grid.Column="1" Spacing="8" VerticalOptions="Center">
-                                    <Button Text="Editar" Command="{Binding BindingContext.EditarCommand, Source={x:Reference MisAsesoriasPage}}" CommandParameter="{Binding .}" BackgroundColor="{StaticResource Warning}" TextColor="White" FontAttributes="Bold" CornerRadius="8" HeightRequest="32" WidthRequest="90" />
-                                    <Button Text="Cancelar" Command="{Binding BindingContext.EliminarCommand, Source={x:Reference MisAsesoriasPage}}" CommandParameter="{Binding .}" BackgroundColor="{StaticResource Error}" TextColor="White" FontAttributes="Bold" CornerRadius="8" HeightRequest="32" WidthRequest="90" />
+                                    <Button Text="Editar" Command="{Binding BindingContext.EditarTutorCommand, Source={x:Reference MisAsesoriasPage}}" CommandParameter="{Binding .}" BackgroundColor="{StaticResource Warning}" TextColor="White" FontAttributes="Bold" CornerRadius="8" HeightRequest="32" WidthRequest="90" />
+                                    <Button Text="Cancelar" Command="{Binding BindingContext.EliminarTutorCommand, Source={x:Reference MisAsesoriasPage}}" CommandParameter="{Binding .}" BackgroundColor="{StaticResource Error}" TextColor="White" FontAttributes="Bold" CornerRadius="8" HeightRequest="32" WidthRequest="90" />
                                 </VerticalStackLayout>
                             </Grid>
                         </Border>
@@ -94,14 +93,9 @@
                 </BoxView.GestureRecognizers>
             </BoxView>
             <Border BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource Border}" StrokeThickness="1" StrokeShape="RoundRectangle 12" Padding="16,10" HorizontalOptions="End" VerticalOptions="Start" WidthRequest="120" Margin="0,90,16,0">
-                <Border.Shadow>
-                    <Shadow Brush="#D9DCE2" Offset="0,4" Radius="8" Opacity="0.5" />
-                </Border.Shadow>
                 <Button Text="Log out" Command="{Binding LogoutCommand}" BackgroundColor="Transparent" TextColor="{StaticResource TextPrimary}" FontSize="14" FontAttributes="Bold" HorizontalOptions="Center" />
             </Border>
         </Grid>
-
-      
 
         <!-- MODAL DETALLE -->
         <Grid IsVisible="{Binding IsModalVisible}" ZIndex="100">
@@ -111,11 +105,7 @@
                 </BoxView.GestureRecognizers>
             </BoxView>
 
-            <!-- Quitamos el MaximumHeightRequest para que se ajuste a su contenido -->
-            <Border VerticalOptions="Center" HorizontalOptions="Center" Margin="20, 40, 20, 40" 
-                    BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource TextPrimary}" 
-                    StrokeThickness="1.5" StrokeShape="RoundRectangle 16" Padding="20">
-
+            <Border VerticalOptions="Center" HorizontalOptions="Center" Margin="20, 40, 20, 40" BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource TextPrimary}" StrokeThickness="1.5" StrokeShape="RoundRectangle 16" Padding="20">
                 <ScrollView>
                     <VerticalStackLayout Spacing="12">
                         <!-- TÍTULO Y HORA -->
@@ -139,38 +129,41 @@
                             <Label Grid.Column="1" Text="{Binding AsesoriaSeleccionada.NumeroAlumnos, StringFormat='{0}/{1} cupos'}" FontSize="14" TextColor="{StaticResource TextPrimary}" />
                         </Grid>
 
-                        <!-- LISTA DE ALUMNOS -->
-                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding AsesoriaSeleccionada.ListaAlumnos}" Spacing="8">
-                            <BindableLayout.ItemTemplate>
-                                <DataTemplate x:DataType="x:Object">
-                                    <Border BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource TextPrimary}" StrokeThickness="1" StrokeShape="RoundRectangle 6" Padding="10,6">
-                                        <Grid ColumnDefinitions="Auto,*,Auto">
-                                            <Label Text="👤" FontSize="16" VerticalOptions="Center" Margin="0,0,8,0"/>
-                                            <Label Grid.Column="1" Text="{Binding Nombre}" FontSize="14" FontAttributes="Bold" VerticalOptions="Center" TextColor="{StaticResource TextPrimary}" />
+                        <!-- ELEMENTOS EXCLUSIVOS DEL TUTOR (IsTutorMode) -->
+                        <VerticalStackLayout Spacing="12" IsVisible="{Binding IsTutorMode}">
+                            <!-- LISTA DE ALUMNOS -->
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding AsesoriaSeleccionada.ListaAlumnos}" Spacing="8">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="x:Object">
+                                        <Border BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource TextPrimary}" StrokeThickness="1" StrokeShape="RoundRectangle 6" Padding="10,6">
+                                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                                <Label Text="👤" FontSize="16" VerticalOptions="Center" Margin="0,0,8,0"/>
+                                                <Label Grid.Column="1" Text="{Binding Nombre}" FontSize="14" FontAttributes="Bold" VerticalOptions="Center" TextColor="{StaticResource TextPrimary}" />
 
-                                            <HorizontalStackLayout Grid.Column="2" Spacing="6" IsVisible="{Binding EstadoInscripcion, Converter={StaticResource StringEqualsConverter}, ConverterParameter='Pendiente'}">
-                                                <Button Text="Aceptar" Command="{Binding BindingContext.AceptarSolicitudCommand, Source={x:Reference MisAsesoriasPage}}" CommandParameter="{Binding .}" Style="{StaticResource BtnAceptar}" />
-                                                <Button Text="Rechazar" Command="{Binding BindingContext.RechazarSolicitudCommand, Source={x:Reference MisAsesoriasPage}}" CommandParameter="{Binding .}" Style="{StaticResource BtnRechazar}" />
-                                            </HorizontalStackLayout>
+                                                <HorizontalStackLayout Grid.Column="2" Spacing="6" IsVisible="{Binding EstadoInscripcion, Converter={StaticResource StringEqualsConverter}, ConverterParameter='Pendiente'}">
+                                                    <Button Text="Aceptar" Command="{Binding BindingContext.AceptarSolicitudCommand, Source={x:Reference MisAsesoriasPage}}" CommandParameter="{Binding .}" Style="{StaticResource BtnAceptar}" />
+                                                    <Button Text="Rechazar" Command="{Binding BindingContext.RechazarSolicitudCommand, Source={x:Reference MisAsesoriasPage}}" CommandParameter="{Binding .}" Style="{StaticResource BtnRechazar}" />
+                                                </HorizontalStackLayout>
 
-                                            <Border Grid.Column="2" BackgroundColor="{StaticResource SuccessSoft}" StrokeThickness="0" StrokeShape="RoundRectangle 4" Padding="12,4" IsVisible="{Binding EstadoInscripcion, Converter={StaticResource StringEqualsConverter}, ConverterParameter='Aceptado'}">
-                                                <Label Text="• Aceptado" TextColor="{StaticResource Success}" FontSize="12" VerticalOptions="Center" />
-                                            </Border>
+                                                <Border Grid.Column="2" BackgroundColor="{StaticResource SuccessSoft}" StrokeThickness="0" StrokeShape="RoundRectangle 4" Padding="12,4" IsVisible="{Binding EstadoInscripcion, Converter={StaticResource StringEqualsConverter}, ConverterParameter='Aceptado'}">
+                                                    <Label Text="• Aceptado" TextColor="{StaticResource Success}" FontSize="12" VerticalOptions="Center" />
+                                                </Border>
 
-                                            <Border Grid.Column="2" BackgroundColor="{StaticResource Error}" StrokeThickness="0" StrokeShape="RoundRectangle 4" Padding="12,4" IsVisible="{Binding EstadoInscripcion, Converter={StaticResource StringEqualsConverter}, ConverterParameter='Rechazado'}">
-                                                <Label Text="• Rechazado" TextColor="White" FontSize="12" VerticalOptions="Center" />
-                                            </Border>
-                                        </Grid>
-                                    </Border>
-                                </DataTemplate>
-                            </BindableLayout.ItemTemplate>
+                                                <Border Grid.Column="2" BackgroundColor="{StaticResource Error}" StrokeThickness="0" StrokeShape="RoundRectangle 4" Padding="12,4" IsVisible="{Binding EstadoInscripcion, Converter={StaticResource StringEqualsConverter}, ConverterParameter='Rechazado'}">
+                                                    <Label Text="• Rechazado" TextColor="White" FontSize="12" VerticalOptions="Center" />
+                                                </Border>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+
+                            <!-- BOTONES DEL TUTOR -->
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="12" Margin="0,12,0,0">
+                                <Button Text="Editar" Command="{Binding BindingContext.EditarTutorCommand, Source={x:Reference MisAsesoriasPage}}" CommandParameter="{Binding AsesoriaSeleccionada}" BackgroundColor="{StaticResource Warning}" TextColor="White" FontAttributes="Bold" CornerRadius="8" HeightRequest="45" />
+                                <Button Grid.Column="1" Text="Cancelar" Command="{Binding BindingContext.EliminarTutorCommand, Source={x:Reference MisAsesoriasPage}}" CommandParameter="{Binding AsesoriaSeleccionada}" BackgroundColor="{StaticResource Error}" TextColor="White" FontAttributes="Bold" CornerRadius="8" HeightRequest="45" />
+                            </Grid>
                         </VerticalStackLayout>
-
-                        <!-- BOTONES -->
-                        <Grid ColumnDefinitions="*,*" ColumnSpacing="12" Margin="0,12,0,0">
-                            <Button Text="Editar" Command="{Binding BindingContext.EditarCommand, Source={x:Reference MisAsesoriasPage}}" CommandParameter="{Binding AsesoriaSeleccionada}" BackgroundColor="{StaticResource Warning}" TextColor="White" FontAttributes="Bold" CornerRadius="8" HeightRequest="45" />
-                            <Button Grid.Column="1" Text="Cancelar" Command="{Binding BindingContext.EliminarCommand, Source={x:Reference MisAsesoriasPage}}" CommandParameter="{Binding AsesoriaSeleccionada}" BackgroundColor="{StaticResource Error}" TextColor="White" FontAttributes="Bold" CornerRadius="8" HeightRequest="45" />
-                        </Grid>
                     </VerticalStackLayout>
                 </ScrollView>
             </Border>

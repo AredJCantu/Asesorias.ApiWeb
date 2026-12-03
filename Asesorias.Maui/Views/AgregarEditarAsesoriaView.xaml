@@ -6,7 +6,7 @@
              Title="AgregarEditarAsesoriaView"
              Shell.NavBarIsVisible="False"
              BackgroundColor="{StaticResource Background}"
-             x:DataType="vm:AgregarEditarAsesoriaViewModel">
+             x:DataType="vm:AsesoriasViewModel">
     <Grid RowDefinitions="Auto,*,Auto">
 
         <Label Grid.Row="0" Text="{Binding TituloPagina}" FontSize="24" FontAttributes="Bold" HorizontalTextAlignment="Center" Margin="0,24,0,16" TextColor="{StaticResource TextPrimary}" />
@@ -16,7 +16,7 @@
                 <VerticalStackLayout>
                     <Label Text="Materia" Style="{StaticResource FormLabel}" />
                     <Border Style="{StaticResource InputContainer}">
-                        <Picker Title="Selecciona una materia" ItemsSource="{Binding Materias}" SelectedItem="{Binding MateriaSeleccionada}" FontSize="14" TextColor="{StaticResource TextPrimary}" TitleColor="{StaticResource TextSecondary}"/>
+                        <Picker Title="Selecciona una materia" ItemsSource="{Binding MateriasDisponibles}" SelectedItem="{Binding CreateAsesoria.Materia}" FontSize="14" TextColor="{StaticResource TextPrimary}" TitleColor="{StaticResource TextSecondary}"/>
                     </Border>
                 </VerticalStackLayout>
 
@@ -24,7 +24,7 @@
                     <VerticalStackLayout Grid.Column="0">
                         <Label Text="Día" Style="{StaticResource FormLabel}" />
                         <Border Style="{StaticResource InputContainer}" HeightRequest="110" Padding="0">
-                            <DatePicker Date="{Binding Fecha}" Format="dd/MMM/yyyy" FontSize="16" TextColor="{StaticResource TextPrimary}" HorizontalOptions="Center" VerticalOptions="Center" />
+                            <DatePicker Date="{Binding CreateAsesoria.Fecha}" Format="dd/MMM/yyyy" FontSize="16" TextColor="{StaticResource TextPrimary}" HorizontalOptions="Center" VerticalOptions="Center" />
                         </Border>
                     </VerticalStackLayout>
 
@@ -32,14 +32,14 @@
                         <VerticalStackLayout>
                             <Label Text="Hora" Style="{StaticResource FormLabel}" />
                             <Border Style="{StaticResource InputContainer}" HeightRequest="42">
-                                <Picker Title="15:00" ItemsSource="{Binding Horas}" SelectedItem="{Binding HoraSeleccionada}" FontSize="14" TextColor="{StaticResource TextPrimary}" TitleColor="{StaticResource TextSecondary}"/>
+                                <Picker Title="15:00" ItemsSource="{Binding Horas}" SelectedItem="{Binding CreateAsesoria.Hora}" FontSize="14" TextColor="{StaticResource TextPrimary}" TitleColor="{StaticResource TextSecondary}"/>
                             </Border>
                         </VerticalStackLayout>
 
                         <VerticalStackLayout>
                             <Label Text="Cupo" Style="{StaticResource FormLabel}" />
                             <Border Style="{StaticResource InputContainer}" HeightRequest="42">
-                                <Entry Placeholder="Ej. 10" Text="{Binding CupoTexto}" Keyboard="Numeric" FontSize="14" TextColor="{StaticResource TextPrimary}" PlaceholderColor="{StaticResource TextSecondary}" VerticalOptions="Center" />
+                                <Entry Placeholder="Ej. 10" Text="{Binding CreateAsesoria.Cupo}" Keyboard="Numeric" FontSize="14" TextColor="{StaticResource TextPrimary}" PlaceholderColor="{StaticResource TextSecondary}" VerticalOptions="Center" />
                             </Border>
                         </VerticalStackLayout>
                     </VerticalStackLayout>
@@ -48,14 +48,14 @@
                 <VerticalStackLayout>
                     <Label Text="Lugar" Style="{StaticResource FormLabel}" />
                     <Border Style="{StaticResource InputContainer}">
-                        <Picker Title="Selecciona el lugar" ItemsSource="{Binding Lugares}" SelectedItem="{Binding LugarSeleccionado}" FontSize="14" TextColor="{StaticResource TextPrimary}" TitleColor="{StaticResource TextSecondary}"/>
+                        <Picker Title="Selecciona el lugar" ItemsSource="{Binding Lugares}" SelectedItem="{Binding CreateAsesoria.Lugar}" FontSize="14" TextColor="{StaticResource TextPrimary}" TitleColor="{StaticResource TextSecondary}"/>
                     </Border>
                 </VerticalStackLayout>
 
                 <VerticalStackLayout>
                     <Label Text="Descripcion" Style="{StaticResource FormLabel}" />
                     <Border Style="{StaticResource InputContainer}" HeightRequest="110" Padding="12,8">
-                        <Editor Placeholder="Escribe los detalles de la asesoría..." Text="{Binding Descripcion}" AutoSize="TextChanges" FontSize="14" TextColor="{StaticResource TextPrimary}" PlaceholderColor="{StaticResource TextSecondary}" />
+                        <Editor Placeholder="Escribe los detalles de la asesoría..." Text="{Binding CreateAsesoria.Descripcion}" AutoSize="TextChanges" FontSize="14" TextColor="{StaticResource TextPrimary}" PlaceholderColor="{StaticResource TextSecondary}" />
                     </Border>
                 </VerticalStackLayout>
 
@@ -72,12 +72,17 @@
                     <Label Text="Mis asesorías" FontSize="15" TextColor="{StaticResource TextPrimary}" FontAttributes="Bold" VerticalOptions="Center" />
                 </Border>
                 <Border Grid.Column="1" WidthRequest="56" HeightRequest="56" BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource Border}" StrokeThickness="1" StrokeShape="RoundRectangle 28" HorizontalOptions="Center">
-                    <Border.Shadow>
-                        <Shadow Brush="#D9DCE2" Offset="4,4" Radius="10" Opacity="0.3" />
-                    </Border.Shadow>
-                    <Label Text="🏠" FontSize="24" HorizontalOptions="Center" VerticalOptions="Center" />
+                    <Label Text="🏠" FontSize="24" HorizontalOptions="Center" VerticalOptions="Center">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding GoToMainCommand}" />
+                        </Label.GestureRecognizers>
+                    </Label>
                 </Border>
-                <Label Grid.Column="2" Text="Mi agenda" FontSize="15" TextColor="{StaticResource TextSecondary}" HorizontalOptions="Center" VerticalOptions="Center" />
+                <Label Grid.Column="2" Text="Mi agenda" FontSize="15" TextColor="{StaticResource TextSecondary}" HorizontalOptions="Center" VerticalOptions="Center">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding GoToAgendaCommand}" />
+                    </Label.GestureRecognizers>
+                </Label>
             </Grid>
         </Border>
     </Grid>

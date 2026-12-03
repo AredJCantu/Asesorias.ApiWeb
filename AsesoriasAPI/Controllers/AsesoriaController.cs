@@ -71,7 +71,6 @@ public class AsesoriaController : ControllerBase
         {
             return BadRequest(validation.Errors.Select(e => e.ErrorMessage));
         }
-
         try
         {
             var nueva = await _service.CreateAsync(dto, GetUserId());
