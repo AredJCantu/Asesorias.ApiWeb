@@ -1,6 +1,7 @@
 using AsesoriasAPI.Mappers;
 using AsesoriasAPI.Models.Entities;
 using AsesoriasAPI.Repositories;
+using AsesoriasAPI.Validators;
 using AsesoriasCore.Common;
 using AsesoriasCore.DTOs;
 
@@ -9,9 +10,9 @@ namespace AsesoriasAPI.Services;
 public class AsesoriaService
 {
     private readonly AsesoriaRepository _repository;
-    private readonly HorarioService _horarios;
+    private readonly HorarioValidator _horarios;
 
-    public AsesoriaService(AsesoriaRepository repository, HorarioService horarios)
+    public AsesoriaService(AsesoriaRepository repository, HorarioValidator horarios)
     {
         _repository = repository;
         _horarios = horarios;
@@ -52,7 +53,21 @@ public class AsesoriaService
     public async Task<DetallesAsesoriaDTO> CreateAsync(CreateEditAsesoriaDTO dto, int user)
     {
         // No publicar dos asesorías a la misma hora, ni publicar si ya asiste a otra a esa hora.
-        await _horarios.VerificarSinEmpalmeAsync(user, dto.Fecha!.Value, dto.Hora!.Value);
+      
+        var res =await _horarios.ValidateAsync(
+            new ValidarHorarioDTO()
+            {
+                Fecha=dto.Fecha!.Value,
+                Hora=dto.Hora!.Value,
+                UserId=user,
+                ExcluirAsesoriaId=0
+            }
+            );
+        if (!res.IsValid)
+        {
+            // Lanza la excepción con los errores que acumuló FluentValidation
+            throw new ApiValidationException(res.Errors.Select(e => e.ErrorMessage).ToList());
+        }
 
         var entity = dto.ToEntity();
         entity.IdTutor = user; // siempre el alumno del token
@@ -103,7 +118,20 @@ public class AsesoriaService
         // si cambia el horario se revisa que no choque con otra asesoría
         if (cambiaHorario)
         {
-            await _horarios.VerificarSinEmpalmeAsync(user, fecha, hora, entity.Id);
+            var res = await _horarios.ValidateAsync(
+            new ValidarHorarioDTO()
+            {
+                Fecha = dto.Fecha!.Value,
+                Hora = dto.Hora!.Value,
+                UserId = user,
+                ExcluirAsesoriaId = entity.Id
+            }
+            );
+            if (!res.IsValid)
+            {
+                // Lanza la excepción con los errores que acumuló FluentValidation
+                throw new ApiValidationException(res.Errors.Select(e => e.ErrorMessage).ToList());
+            }  
         }
 
         dto.UpdateEntity(entity);

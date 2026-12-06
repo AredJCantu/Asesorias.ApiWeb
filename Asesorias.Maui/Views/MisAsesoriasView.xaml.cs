@@ -12,6 +12,10 @@ public partial class MisAsesoriasView : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
+        _vm.AsesoriaSeleccionada = new();
+        _vm.IsModalVisible = false;
+        _vm.IsMenuVisible = false;
         await _vm.LoadMisAsesorias();
+        
     }
 }

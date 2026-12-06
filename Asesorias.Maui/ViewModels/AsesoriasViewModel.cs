@@ -69,6 +69,27 @@ namespace Asesorias.Maui.ViewModels
 
         private string _tituloPagina = "Nueva asesoria";
         public string TituloPagina { get => _tituloPagina; set => SetProperty(ref _tituloPagina, value); }
+        // Agrega estas 2 propiedades para que el XAML las use:
+        public DateTime FechaSeleccionada
+        {
+            get => CreateAsesoria?.Fecha?.ToDateTime(TimeOnly.MinValue) ?? DateTime.Now;
+            set
+            {
+                if (CreateAsesoria != null) CreateAsesoria.Fecha = DateOnly.FromDateTime(value);
+                OnPropertyChanged();
+            }
+        }
+
+        public string HoraSeleccionada
+        {
+            get => CreateAsesoria?.Hora?.ToString("00") + ":00"; // Ej: "15:00"
+            set
+            {
+                if (CreateAsesoria != null && int.TryParse(value.Replace(":00", ""), out int h))
+                    CreateAsesoria.Hora = h;
+                OnPropertyChanged();
+            }
+        }
 
         private CreateEditAsesoriaDTO? _createAsesoria = new();
         public CreateEditAsesoriaDTO? CreateAsesoria { get => _createAsesoria; set => SetProperty(ref _createAsesoria, value); }
@@ -121,7 +142,7 @@ namespace Asesorias.Maui.ViewModels
             GoToMisAsesoriasCommand = new Command(async () => await Shell.Current.GoToAsync("misasesorias"));
             GoToAgendaCommand = new Command(async () => await Shell.Current.GoToAsync("agenda"));
             
-            AbrirModalCommand = new Command<object>(AbrirModal);
+            AbrirModalCommand = new Command<object>(async (i)=> await AbrirModal(i));
             CerrarModalCommand = new Command(() => IsModalVisible = false);
 
             InscribirseCommand = new Command(async () => await Inscribirse());
@@ -136,18 +157,28 @@ namespace Asesorias.Maui.ViewModels
             PublicarCommand = new Command(async () => await Publicar());
             CancelarCommand = new Command(async () => await Shell.Current.GoToAsync(".."));
 
-            _ = GetUsername();
         }
 
         private async Task GetUsername()
         {
-            var token = await SecureStorage.GetAsync("JwtToken");
-            if (token != null)
+            try
             {
-                var handler = new JwtSecurityTokenHandler().ReadJwtToken(token);
-                Username = handler.Claims.FirstOrDefault(x => x.Type == ClaimTypes.Name)?.Value ?? "";
+                var token = await SecureStorage.GetAsync("JwtToken");
+                if (!string.IsNullOrEmpty(token))
+                {
+                    var handler = new JwtSecurityTokenHandler().ReadJwtToken(token);
+                    Username = handler.Claims.FirstOrDefault(x => x.Type == ClaimTypes.Name)?.Value ?? "Alumno";
+                }
+                else
+                {
+                    Username = "Alumno";
+                }
             }
-        }
+            catch
+            {
+                Username = "Alumno";
+            }
+        }  
 
         // ==========================================
         // CARGA DE DATOS
@@ -155,9 +186,11 @@ namespace Asesorias.Maui.ViewModels
 
         public async Task LoadData()
         {
+            IsBusy = true;
             try
             {
-                IsBusy = true;
+                await GetUsername();
+                
                 // Filtramos en el servicio (API)
                 string? materia = FiltroMateria == "Todas" ? null : FiltroMateria;
                 DateOnly? fecha = FiltroFecha.HasValue ? DateOnly.FromDateTime(FiltroFecha.Value) : null;
@@ -176,9 +209,11 @@ namespace Asesorias.Maui.ViewModels
 
         public async Task LoadMisAsesorias()
         {
+            IsBusy = true;
             try
             {
-                IsBusy = true;
+                await GetUsername();
+               
                 var lista = await _asesoriaService.GetOfrecidasAsync();
 
                 MisAsesorias.Clear();
@@ -193,9 +228,11 @@ namespace Asesorias.Maui.ViewModels
 
         public async Task LoadAgenda()
         {
+            IsBusy = true;
             try
             {
-                IsBusy = true;
+                await GetUsername();
+                
                 var lista = await _inscripcionService.GetAgendaAsync();
 
                 // Ordenar: Pendiente (1), Aceptado (2), Rechazado (3)
@@ -220,47 +257,74 @@ namespace Asesorias.Maui.ViewModels
         // LÓGICA DEL MODAL
         // ==========================================
 
-        private void AbrirModal(object item)
+        private async Task AbrirModal(object item)
         {
-            if (item is DetallesAsesoriaTutorDTO tutorDto)
+            IsBusy = true;
+            try
             {
-                AsesoriaSeleccionada = tutorDto;
-                IsTutorMode = true;
-            }
-            else if (item is InscripcionDTO inscripcionDto)
-            {
-                // Mapeo manual porque InscripcionDTO no tiene Lugar ni Descripcion
-                AsesoriaSeleccionada = new DetallesAsesoriaTutorDTO
-                {
-                    Id = inscripcionDto.Id,
-                    Materia = inscripcionDto.Materia,
-                    Tutor = inscripcionDto.Tutor,
-                    NumeroAlumnos = inscripcionDto.NumeroAlumnos,
-                    Cupo = inscripcionDto.Cupo,
-                    Fecha = inscripcionDto.Fecha,
-                    Hora = inscripcionDto.Hora,
-                    Lugar = "No especificado", // Campos que faltan en InscripcionDTO
-                    Descripcion = "Sin descripción disponible."
-                };
-                IsTutorMode = false;
-            }
-            else if (item is AsesoriaDTO asesoriaDto)
-            {
-                AsesoriaSeleccionada = new DetallesAsesoriaTutorDTO
-                {
-                    Id = asesoriaDto.Id,
-                    Materia = asesoriaDto.Materia,
-                    Tutor = asesoriaDto.Tutor,
-                    NumeroAlumnos = asesoriaDto.NumeroAlumnos,
-                    Cupo = asesoriaDto.Cupo,
-                    Fecha = asesoriaDto.Fecha,
-                    Hora = asesoriaDto.Hora
-                };
-                IsTutorMode = false;
-            }
+                IsModalVisible = false;
+                AsesoriaSeleccionada = new();
 
-            IsModalVisible = true;
-            IsMenuVisible = false;
+                if (item is DetallesAsesoriaTutorDTO tutorDto)
+                {
+                    AsesoriaSeleccionada = tutorDto;
+                    IsTutorMode = true;
+                }
+                else if (item is InscripcionDTO inscripcionDto)
+                {
+                    var detalleCompleto = await _inscripcionService.GetInscripcionByIdAsync(inscripcionDto.Id);
+                    if (detalleCompleto != null)
+                    {
+                        AsesoriaSeleccionada = new DetallesAsesoriaTutorDTO
+                        {
+                            Id = detalleCompleto.Id,
+                            Materia = detalleCompleto.Materia,
+                            Tutor = detalleCompleto.Tutor,
+                            NumeroAlumnos = detalleCompleto.NumeroAlumnos,
+                            Cupo = detalleCompleto.Cupo,
+                            Fecha = detalleCompleto.Fecha,
+                            Hora = detalleCompleto.Hora,
+                            Lugar = detalleCompleto.Lugar,
+                            Descripcion = detalleCompleto.Descripcion
+                        };
+                    }
+                    IsTutorMode = false;
+                }
+                else if (item is AsesoriaDTO asesoriaDto)
+                {
+                    var detalleCompleto = await _asesoriaService.GetByIdAsync(asesoriaDto.Id);
+                    if (detalleCompleto != null)
+                    {
+                        AsesoriaSeleccionada = new DetallesAsesoriaTutorDTO
+                        {
+                            Id = detalleCompleto.Id,
+                            Materia = detalleCompleto.Materia,
+                            Tutor = detalleCompleto.Tutor,
+                            NumeroAlumnos = detalleCompleto.NumeroAlumnos,
+                            Cupo = detalleCompleto.Cupo,
+                            Fecha = detalleCompleto.Fecha,
+                            Hora = detalleCompleto.Hora,
+                            Lugar = detalleCompleto.Lugar,
+                            Descripcion = detalleCompleto.Descripcion
+                        };
+                    }
+                    IsTutorMode = false;
+                }
+
+                IsModalVisible = true; // Solo se abre si todo salió bien
+            }
+            catch (AsesoriasException ex)
+            {
+                await Shell.Current.DisplayAlertAsync("Error", ex.Message, "Ok");
+            }
+            catch (Exception ex)
+            {
+                await Shell.Current.DisplayAlertAsync("Error inesperado", ex.Message, "Ok");
+            }
+            finally
+            {
+                IsBusy = false;
+            }
         }
 
         // ==========================================
@@ -402,7 +466,7 @@ namespace Asesorias.Maui.ViewModels
                 {
                     var res = _createAsesoriaValidator.Validate(CreateAsesoria);
 
-                    if (res.IsValid)
+                        if (res.IsValid)
                     {
                         IsBusy = true;
                         if (_idAsesoriaAEditar.HasValue)
@@ -437,6 +501,7 @@ namespace Asesorias.Maui.ViewModels
         private async Task Logout()
         {
             IsMenuVisible = false;
+            Username = string.Empty;
             SecureStorage.Default.RemoveAll();
             await Shell.Current.GoToAsync("//LoginPage");
         }

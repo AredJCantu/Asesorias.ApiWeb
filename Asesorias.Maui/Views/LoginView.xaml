@@ -32,7 +32,7 @@
                         <Label Text="Matrícula" Style="{StaticResource FormLabel}" />
                         <Border Style="{StaticResource InputContainer}">
                             <Entry Placeholder="Ej. 12345678" 
-                                   Text="{Binding LoginMatricula}"
+                                   Text="{Binding AlumnoLogin.Matricula}"
                                    Keyboard="Text" 
                                    FontSize="14" 
                                    TextColor="{StaticResource TextPrimary}" 
@@ -45,7 +45,7 @@
                         <Label Text="Contraseña" Style="{StaticResource FormLabel}" />
                         <Border Style="{StaticResource InputContainer}">
                             <Entry Placeholder="••••••••" 
-                                   Text="{Binding LoginPassword}"
+                                   Text="{Binding AlumnoLogin.Contrasenia}"
                                    IsPassword="True" 
                                    FontSize="14" 
                                    TextColor="{StaticResource TextPrimary}" 

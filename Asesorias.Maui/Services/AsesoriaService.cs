@@ -15,7 +15,6 @@ namespace Asesorias.Maui.Services
         public AsesoriaService(IHttpClientFactory factory)
         {
             _client = factory.CreateClient(ApiConfig.HttpClientName);
-            _ = InsertToken();
         }
 
         private async Task InsertToken()
@@ -23,10 +22,27 @@ namespace Asesorias.Maui.Services
             var token = await GetToken();
             _client.DefaultRequestHeaders.Add("Authorization", "Bearer " + token);
         }
+        public async Task<DetallesAsesoriaDTO> GetByIdAsync(int id)
+        {
+            try
+            {
+                var response = await SendAndRefreshAsync(() => _client.GetAsync($"api/asesorias/{id}"));
+                if (!response.IsSuccessStatusCode)
+                {
+                    throw await BuildExceptionAsync(response); 
+                }
+                var data = await response.Content.ReadFromJsonAsync<DetallesAsesoriaDTO>();
+                return data ?? throw new AsesoriasException("No se encontraron detalles para esta asesoría.");
+            }
+            catch (JsonException) { throw new AsesoriasException("El servidor devolvió una respuesta no válida."); }
+            catch (HttpRequestException) { throw new AsesoriasException("No se pudo conectar con el servidor. Verifique su conexión de red."); }
+            catch (TaskCanceledException) { throw new AsesoriasException("La solicitud excedió el tiempo de espera. Intente nuevamente."); }
+        }
 
         private async Task<HttpResponseMessage> SendAndRefreshAsync(Func<Task<HttpResponseMessage>> request)
         {
-            await InsertToken();
+            var token = await GetToken();
+            _client.DefaultRequestHeaders.Authorization = new("Bearer", token);
 
             var response = await request();
             if (response.StatusCode == HttpStatusCode.Unauthorized)
@@ -42,7 +58,10 @@ namespace Asesorias.Maui.Services
                         await SecureStorage.SetAsync("RefreshToken", dto.RefreshToken);
                         await SecureStorage.SetAsync("JwtToken", dto.Jwt);
 
-                        var token = await GetToken();
+                        token = dto.Jwt;
+                        _client.DefaultRequestHeaders.Remove("Authorization");
+
+                        _client.DefaultRequestHeaders.Add("Authorization", "Bearer " + token);
                         return await request();
                     }
                 }
@@ -86,6 +105,8 @@ namespace Asesorias.Maui.Services
                 throw new AsesoriasException("La solicitud excedió el tiempo de espera. Intente nuevamente.");
             }
         }
+
+
 
         // 2. Agrega el nuevo método GetOfrecidasAsync
         public async Task<List<DetallesAsesoriaTutorDTO>> GetOfrecidasAsync()

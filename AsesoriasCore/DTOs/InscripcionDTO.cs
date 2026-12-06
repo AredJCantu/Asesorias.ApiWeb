@@ -27,4 +27,9 @@ namespace AsesoriasCore.DTOs
         public string? Matricula { get; set; }
         public string? EstadoInscripcion { get; set; }
     }
+    public class DetallesInscripcionDTO : InscripcionDTO
+    {
+        public string? Lugar { get; set; }
+        public string? Descripcion { get; set; }
+    }
 }

@@ -31,7 +31,7 @@
                         <Border Style="{StaticResource InputContainer}">
                             <Entry Placeholder="Ej. Jared Abisai" 
                                    Keyboard="Text" 
-                                   Text="{Binding RegisterNombre}"
+                                   Text="{Binding NewAlumno.Nombre}"
                                    FontSize="14" 
                                    TextColor="{StaticResource TextPrimary}" 
                                    PlaceholderColor="{StaticResource Disabled}" />
@@ -44,7 +44,7 @@
                         <Border Style="{StaticResource InputContainer}">
                             <Entry Placeholder="Ej. 12345678" 
                                    Keyboard="Text" 
-                                   Text="{Binding RegisterMatricula}"
+                                   Text="{Binding NewAlumno.Matricula}"
                                    FontSize="14" 
                                    TextColor="{StaticResource TextPrimary}" 
                                    PlaceholderColor="{StaticResource Disabled}" />
@@ -57,7 +57,7 @@
                         <Border Style="{StaticResource InputContainer}">
                             <Entry Placeholder="••••••••" 
                                    IsPassword="True" 
-                                   Text="{Binding RegisterPassword}"
+                                   Text="{Binding NewAlumno.Contrasenia}"
                                    FontSize="14" 
                                    TextColor="{StaticResource TextPrimary}" 
                                    PlaceholderColor="{StaticResource Disabled}" />
@@ -71,7 +71,7 @@
                             <Entry Placeholder="••••••••" 
                                    IsPassword="True" 
                                    FontSize="14" 
-                                   Text="{Binding RegisterConfirmPassword}"
+                                   Text="{Binding NewAlumno.ConfirmarContrasenia}"
                                    TextColor="{StaticResource TextPrimary}" 
                                    PlaceholderColor="{StaticResource Disabled}" />
                         </Border>

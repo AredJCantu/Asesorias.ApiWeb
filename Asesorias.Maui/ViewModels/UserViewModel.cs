@@ -18,12 +18,6 @@ namespace Asesorias.Maui.ViewModels
         private readonly LoginValidator loginValidator;
         private readonly RegistroValidator registerValidator;
         private string _error;
-        private string _loginMatricula;
-        private string _loginPassword;
-        private string _registerNombre;
-        private string _registerMatricula;
-        private string _registerPassword;
-        private string _registerConfirmPassword;
 
         public string Error
         {
@@ -71,7 +65,19 @@ namespace Asesorias.Maui.ViewModels
             RegisterCommand = new Command(async () => await Register());
             GoToRegisterCommand = new Command(async ()=> await GoToRegister());
             GoToLoginCommand = new Command(async () => await GoToLogin());
-            
+            CheckConnected();
+
+        }
+        private async void CheckConnected()
+        {
+            var connectado = await SecureStorage.Default.GetAsync("JwtToken");
+
+            if (connectado is not null)
+            {
+                await Task.Delay(1000);
+                await Shell.Current.GoToAsync("//main");
+
+            }
         }
         async Task GoToRegister()
         {
@@ -135,7 +141,7 @@ namespace Asesorias.Maui.ViewModels
 
                     if (success!=null)
                     {
-                        await Shell.Current.DisplayAlert("Éxito", "Usuario registrado correctamente. Ya puedes iniciar sesión.", "Ok");
+                        await Shell.Current.DisplayAlertAsync("Éxito", "Usuario registrado correctamente. Ya puedes iniciar sesión.", "Ok");
                         await Shell.Current.GoToAsync(".."); // Regresa al Login
                     }
                     else

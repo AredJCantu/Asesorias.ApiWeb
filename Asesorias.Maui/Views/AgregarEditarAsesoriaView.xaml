@@ -2,17 +2,25 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:Asesorias.Maui.ViewModels"
+             xmlns:converters="clr-namespace:Asesorias.Maui.Converters" 
              x:Class="Asesorias.Maui.Views.AgregarEditarAsesoriaView"
              Title="AgregarEditarAsesoriaView"
              Shell.NavBarIsVisible="False"
              BackgroundColor="{StaticResource Background}"
              x:DataType="vm:AsesoriasViewModel">
+    <ContentPage.Resources>
+        <converters:DateOnlyConverter x:Key="DateOnlyConverter" />
+        <converters:TimeStringToIntConverter x:Key="TimeStringToIntConverter" />
+    </ContentPage.Resources>
+
     <Grid RowDefinitions="Auto,*,Auto">
 
         <Label Grid.Row="0" Text="{Binding TituloPagina}" FontSize="24" FontAttributes="Bold" HorizontalTextAlignment="Center" Margin="0,24,0,16" TextColor="{StaticResource TextPrimary}" />
 
         <ScrollView Grid.Row="1" Margin="16,0,16,0">
             <VerticalStackLayout Spacing="16">
+
+                <!-- MATERIA -->
                 <VerticalStackLayout>
                     <Label Text="Materia" Style="{StaticResource FormLabel}" />
                     <Border Style="{StaticResource InputContainer}">
@@ -20,31 +28,47 @@
                     </Border>
                 </VerticalStackLayout>
 
+                <!-- DÍA, HORA Y CUPO -->
                 <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+
                     <VerticalStackLayout Grid.Column="0">
                         <Label Text="Día" Style="{StaticResource FormLabel}" />
                         <Border Style="{StaticResource InputContainer}" HeightRequest="110" Padding="0">
-                            <DatePicker Date="{Binding CreateAsesoria.Fecha}" Format="dd/MMM/yyyy" FontSize="16" TextColor="{StaticResource TextPrimary}" HorizontalOptions="Center" VerticalOptions="Center" />
+                            <!-- 3. Aplica el Converter aquí -->
+                            <DatePicker Date="{Binding CreateAsesoria.Fecha, Converter={StaticResource DateOnlyConverter}}" 
+                                        Format="dd/MMM/yyyy" 
+                                        FontSize="16" 
+                                        TextColor="{StaticResource TextPrimary}" 
+                                        HorizontalOptions="Center" 
+                                        VerticalOptions="Center" />
                         </Border>
-                    </VerticalStackLayout>
+            </VerticalStackLayout>
 
-                    <VerticalStackLayout Grid.Column="1" Spacing="12">
+            <VerticalStackLayout Grid.Column="1" Spacing="12">
+                        <!-- Hora -->
                         <VerticalStackLayout>
                             <Label Text="Hora" Style="{StaticResource FormLabel}" />
-                            <Border Style="{StaticResource InputContainer}" HeightRequest="42">
-                                <Picker Title="15:00" ItemsSource="{Binding Horas}" SelectedItem="{Binding CreateAsesoria.Hora}" FontSize="14" TextColor="{StaticResource TextPrimary}" TitleColor="{StaticResource TextSecondary}"/>
+                            <Border Style="{StaticResource InputContainer}">
+                                <Picker Title="15:00" 
+                                        ItemsSource="{Binding Horas}" 
+                                        SelectedItem="{Binding CreateAsesoria.Hora, Converter={StaticResource TimeStringToIntConverter}}" 
+                                        FontSize="14" 
+                                        TextColor="{StaticResource TextPrimary}" 
+                                        TitleColor="{StaticResource TextSecondary}"/>
                             </Border>
                         </VerticalStackLayout>
 
+                        <!-- Cupo -->
                         <VerticalStackLayout>
                             <Label Text="Cupo" Style="{StaticResource FormLabel}" />
-                            <Border Style="{StaticResource InputContainer}" HeightRequest="42">
+                            <Border Style="{StaticResource InputContainer}">
                                 <Entry Placeholder="Ej. 10" Text="{Binding CreateAsesoria.Cupo}" Keyboard="Numeric" FontSize="14" TextColor="{StaticResource TextPrimary}" PlaceholderColor="{StaticResource TextSecondary}" VerticalOptions="Center" />
                             </Border>
                         </VerticalStackLayout>
                     </VerticalStackLayout>
                 </Grid>
 
+                <!-- LUGAR -->
                 <VerticalStackLayout>
                     <Label Text="Lugar" Style="{StaticResource FormLabel}" />
                     <Border Style="{StaticResource InputContainer}">
@@ -52,6 +76,7 @@
                     </Border>
                 </VerticalStackLayout>
 
+                <!-- DESCRIPCIÓN -->
                 <VerticalStackLayout>
                     <Label Text="Descripcion" Style="{StaticResource FormLabel}" />
                     <Border Style="{StaticResource InputContainer}" HeightRequest="110" Padding="12,8">
@@ -59,6 +84,7 @@
                     </Border>
                 </VerticalStackLayout>
 
+                <!-- BOTONES -->
                 <Grid ColumnDefinitions="*,*" ColumnSpacing="12" Margin="0,10,0,20">
                     <Button Text="Publicar" Command="{Binding PublicarCommand}" Style="{StaticResource PrimaryButton}" HeightRequest="48" CornerRadius="10" />
                     <Button Grid.Column="1" Text="Cancelar" Command="{Binding CancelarCommand}" BackgroundColor="{StaticResource Surface}" TextColor="{StaticResource TextPrimary}" BorderColor="{StaticResource Border}" BorderWidth="1" FontAttributes="Bold" HeightRequest="48" CornerRadius="10" />

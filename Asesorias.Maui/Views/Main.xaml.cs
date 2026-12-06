@@ -12,6 +12,11 @@ public partial class Main : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
-        await _vm.LoadData();
+        _vm.IsModalVisible = false;
+        _vm.IsMenuVisible = false;
+        _vm.AsesoriaSeleccionada = new();
+       
+            await _vm.LoadData();
+        
     }
 }

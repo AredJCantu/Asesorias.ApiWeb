@@ -1,6 +1,8 @@
-﻿using Asesorias.Maui.Services;
+﻿using Asesorias.Maui.Helpers;
+using Asesorias.Maui.Services;
 using Asesorias.Maui.ViewModels;
 using Asesorias.Maui.Views;
+using AsesoriasCore.Validators;
 using Microsoft.Extensions.Logging;
 
 namespace Asesorias.Maui
@@ -18,14 +20,20 @@ namespace Asesorias.Maui
                     fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
                 });
 
+            builder.Services.AddHttpClient(ApiConfig.HttpClientName, client =>
+            {
+                client.BaseAddress = new Uri(ApiConfig.BaseUrl);
+                client.Timeout = TimeSpan.FromSeconds(20);
+            });     
+
             // Servicios
             builder.Services.AddSingleton<AsesoriaService>();
             builder.Services.AddSingleton<InscripcionesService>();
             builder.Services.AddSingleton<UsersService>();
 
             // ViewModels
-            builder.Services.AddTransient<UserViewModel>();
-            builder.Services.AddTransient<AsesoriasViewModel>(); 
+            builder.Services.AddSingleton<UserViewModel>();
+            builder.Services.AddSingleton<AsesoriasViewModel>();    
 
             // Vistas
             builder.Services.AddTransient<LoginView>();
@@ -33,7 +41,13 @@ namespace Asesorias.Maui
             builder.Services.AddTransient<Main>();
             builder.Services.AddTransient<MisAsesoriasView>();
             builder.Services.AddTransient<AgendaView>();
+            builder.Services.AddTransient<AppShell>();
             builder.Services.AddTransient<AgregarEditarAsesoriaView>();
+
+            //Validators
+            builder.Services.AddTransient<LoginValidator>();
+            builder.Services.AddTransient<RegistroValidator>();
+            builder.Services.AddTransient<CreateEditAsesoriaValidator>();
 
 #if DEBUG
             builder.Logging.AddDebug();

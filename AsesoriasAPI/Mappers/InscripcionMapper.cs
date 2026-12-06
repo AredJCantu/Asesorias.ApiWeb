@@ -39,4 +39,26 @@ public static class InscripcionMapper
             EstadoInscripcion = entity.Estado
         };
     }
+    public static DetallesInscripcionDTO ToDetallesDTO(this Inscripcion entity)
+    {
+        if (entity == null) return null;
+
+        var asesoria = entity.IdAsesoriaNavigation;
+
+        return new DetallesInscripcionDTO
+        {
+            Id = entity.Id,
+            Materia = asesoria?.Materia, // Si Materia es una entidad, usa asesoria.Materia?.Nombre
+            Tutor = asesoria?.IdTutorNavigation?.Nombre, // Ajusta según cómo tengas la relación con el tutor
+            NumeroAlumnos = asesoria?.Inscripcion?.Count(i => i.Estado == EstadoInscripcion.Aceptada) ?? 0,
+            Cupo = asesoria?.Cupo ?? 0,
+            Fecha = asesoria?.Fecha,
+            Hora = (byte?)(asesoria?.Hora),
+            EstadoInscripcion = entity.Estado.ToString(),
+
+            // Los campos nuevos que agregamos:
+            Lugar = asesoria?.Lugar,
+            Descripcion = asesoria?.Descripcion
+        };
+    }
 }

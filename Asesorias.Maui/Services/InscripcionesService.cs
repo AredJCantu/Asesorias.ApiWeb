@@ -15,7 +15,6 @@ namespace Asesorias.Maui.Services
         public InscripcionesService(IHttpClientFactory factory)
         {
             _client = factory.CreateClient(ApiConfig.HttpClientName);
-            _ = InsertToken();
         }
 
         private async Task InsertToken()   
@@ -26,7 +25,8 @@ namespace Asesorias.Maui.Services
 
         private async Task<HttpResponseMessage> SendAndRefreshAsync(Func<Task<HttpResponseMessage>> request)
         {
-            await InsertToken();
+            var token = await GetToken();
+            _client.DefaultRequestHeaders.Authorization = new("Bearer", token);
 
             var response = await request();
             if (response.StatusCode == HttpStatusCode.Unauthorized)
@@ -42,7 +42,10 @@ namespace Asesorias.Maui.Services
                         await SecureStorage.SetAsync("RefreshToken", dto.RefreshToken);
                         await SecureStorage.SetAsync("JwtToken", dto.Jwt);
 
-                        var token = await GetToken();
+                        token = dto.Jwt;
+                        _client.DefaultRequestHeaders.Remove("Authorization");
+
+                        _client.DefaultRequestHeaders.Add("Authorization", "Bearer " + token);
                         return await request();
                     }
                 }
@@ -53,9 +56,36 @@ namespace Asesorias.Maui.Services
 
         public async Task<string> GetToken()
         {
-            var token = await SecureStorage.GetAsync("JwtToken");
-            return token ?? "";
+            try
+            {
+                var token = await SecureStorage.GetAsync("JwtToken");
+                return token ?? "";
+            }
+            catch (Exception ex)
+            {
+                Console.Write(ex.Message);
+            }
+
+            return "";
         }
+
+        public async Task<DetallesInscripcionDTO> GetInscripcionByIdAsync(int id)
+        {
+            try
+            {
+                var response = await SendAndRefreshAsync(() => _client.GetAsync($"api/solicitudes/{id}"));
+                if (!response.IsSuccessStatusCode)
+                {
+                    throw await BuildExceptionAsync(response);
+                }
+                var data = await response.Content.ReadFromJsonAsync<DetallesInscripcionDTO>();
+                return data ?? throw new AsesoriasException("No se encontraron detalles para esta inscripción.");
+            }
+            catch (JsonException) { throw new AsesoriasException("El servidor devolvió una respuesta no válida."); }
+            catch (HttpRequestException) { throw new AsesoriasException("No se pudo conectar con el servidor. Verifique su conexión de red."); }
+            catch (TaskCanceledException) { throw new AsesoriasException("La solicitud excedió el tiempo de espera. Intente nuevamente."); }
+        }
+
 
         //Get agenda
         public async Task<List<InscripcionDTO>> GetAgendaAsync() {

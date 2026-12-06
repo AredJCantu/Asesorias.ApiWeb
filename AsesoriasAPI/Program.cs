@@ -1,6 +1,7 @@
 using AsesoriasAPI.Data;
 using AsesoriasAPI.Repositories;
 using AsesoriasAPI.Services;
+using AsesoriasAPI.Validators;
 using AsesoriasCore.Validators;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
@@ -22,13 +23,13 @@ builder.Services.AddScoped<InscripcionRepository>();
 builder.Services.AddScoped<RefreshTokenRepository>();
 
 builder.Services.AddScoped<TokenService>();
-builder.Services.AddScoped<HorarioService>();
 builder.Services.AddScoped<AlumnoService>();
 builder.Services.AddScoped<AsesoriaService>();
 builder.Services.AddScoped<InscripcionService>();
 
 builder.Services.AddScoped<AsesoriasAPI.Validators.RegistroValidator>();
 builder.Services.AddScoped<LoginValidator>();
+builder.Services.AddScoped<HorarioValidator>();
 builder.Services.AddTransient<CreateEditAsesoriaValidator>();
 
 var jwt = builder.Configuration.GetSection("JwtSettings");

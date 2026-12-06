@@ -24,7 +24,7 @@
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Command="{Binding ToggleMenuCommand}" />
                     </Border.GestureRecognizers>
-                    <Label Text="😂" FontSize="30" HorizontalOptions="Center" VerticalOptions="Center" />
+                    <Label Text="🧑‍🎓" FontSize="30" HorizontalOptions="Center" VerticalOptions="Center" />
                 </Border>
             </Grid>
 
@@ -46,13 +46,12 @@
                                     <Label Text="{Binding Hora, StringFormat='{0}:00 pm'}" FontSize="12" TextColor="{StaticResource TextSecondary}" />
                                 </HorizontalStackLayout>
                                 <Label Grid.Row="1" Grid.Column="0" Text="{Binding Materia}" FontSize="20" FontAttributes="Bold" TextColor="{StaticResource TextPrimary}" Margin="0,4,0,0"/>
-
-                                <!-- ALERTA DE SOLICITUDES PENDIENTES -->
                                 <Label Grid.Row="2" Grid.Column="0" Text="{Binding ., Converter={StaticResource SolicitudesPendientesConverter}}" FontSize="12" TextColor="{StaticResource Warning}" FontAttributes="Bold" />
 
                                 <VerticalStackLayout Grid.Row="0" Grid.RowSpan="3" Grid.Column="1" Spacing="8" VerticalOptions="Center">
-                                    <Button Text="Editar" Command="{Binding BindingContext.EditarTutorCommand, Source={x:Reference MisAsesoriasPage}}" CommandParameter="{Binding .}" BackgroundColor="{StaticResource Warning}" TextColor="White" FontAttributes="Bold" CornerRadius="8" HeightRequest="32" WidthRequest="90" />
-                                    <Button Text="Cancelar" Command="{Binding BindingContext.EliminarTutorCommand, Source={x:Reference MisAsesoriasPage}}" CommandParameter="{Binding .}" BackgroundColor="{StaticResource Error}" TextColor="White" FontAttributes="Bold" CornerRadius="8" HeightRequest="32" WidthRequest="90" />
+                                    <!-- Ajuste: HeightRequest 36 para evitar recorte y Padding 0 -->
+                                    <Button Text="Editar" Command="{Binding BindingContext.EditarTutorCommand, Source={x:Reference MisAsesoriasPage}}" CommandParameter="{Binding .}" BackgroundColor="{StaticResource Warning}" TextColor="White" FontAttributes="Bold" CornerRadius="8" HeightRequest="36" WidthRequest="90" Padding="0" />
+                                    <Button Text="Cancelar" Command="{Binding BindingContext.EliminarTutorCommand, Source={x:Reference MisAsesoriasPage}}" CommandParameter="{Binding .}" BackgroundColor="{StaticResource Error}" TextColor="White" FontAttributes="Bold" CornerRadius="8" HeightRequest="36" WidthRequest="90" Padding="0" />
                                 </VerticalStackLayout>
                             </Grid>
                         </Border>
@@ -96,8 +95,9 @@
                 <Button Text="Log out" Command="{Binding LogoutCommand}" BackgroundColor="Transparent" TextColor="{StaticResource TextPrimary}" FontSize="14" FontAttributes="Bold" HorizontalOptions="Center" />
             </Border>
         </Grid>
+        <!-- ... (código superior intacto) ... -->
 
-        <!-- MODAL DETALLE -->
+        <!-- MODAL DETALLE (CON LISTA DE ALUMNOS) -->
         <Grid IsVisible="{Binding IsModalVisible}" ZIndex="100">
             <BoxView Color="#80000000">
                 <BoxView.GestureRecognizers>
@@ -105,13 +105,14 @@
                 </BoxView.GestureRecognizers>
             </BoxView>
 
-            <Border VerticalOptions="Center" HorizontalOptions="Center" Margin="20, 40, 20, 40" BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource TextPrimary}" StrokeThickness="1.5" StrokeShape="RoundRectangle 16" Padding="20">
-                <ScrollView>
-                    <VerticalStackLayout Spacing="12">
+            <!-- Ajuste: Margin fijo y MaximumHeight para evitar que ocupe toda la pantalla sin necesidad -->
+            <Border VerticalOptions="Center" HorizontalOptions="Fill" MaximumHeightRequest="600" Margin="30, 0" BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource TextPrimary}" StrokeThickness="1.5" StrokeShape="RoundRectangle 16" Padding="24">
+                <ScrollView VerticalScrollBarVisibility="Never">
+                    <VerticalStackLayout Spacing="16">
                         <!-- TÍTULO Y HORA -->
                         <Grid ColumnDefinitions="*,Auto">
-                            <Label Text="{Binding AsesoriaSeleccionada.Materia}" FontSize="24" FontAttributes="Bold" TextColor="{StaticResource TextPrimary}" />
-                            <Label Grid.Column="1" Text="{Binding AsesoriaSeleccionada.Hora, StringFormat='{0}:00 pm'}" FontSize="16" TextColor="{StaticResource TextPrimary}" VerticalOptions="End" />
+                            <Label Text="{Binding AsesoriaSeleccionada.Materia}" FontSize="22" FontAttributes="Bold" TextColor="{StaticResource TextPrimary}" LineBreakMode="WordWrap" />
+                            <Label Grid.Column="1" Text="{Binding AsesoriaSeleccionada.Hora, StringFormat='{0}:00 hrs'}" FontSize="14" TextColor="{StaticResource TextPrimary}" VerticalOptions="End" />
                         </Grid>
 
                         <!-- FECHA Y LUGAR -->
@@ -121,11 +122,11 @@
                         </Grid>
 
                         <!-- DESCRIPCIÓN -->
-                        <Label Text="{Binding AsesoriaSeleccionada.Descripcion}" FontSize="10" TextColor="{StaticResource TextSecondary}" HorizontalTextAlignment="Center" Margin="0,8,0,0" />
+                        <Label Text="{Binding AsesoriaSeleccionada.Descripcion}" FontSize="12" TextColor="{StaticResource TextSecondary}" HorizontalTextAlignment="Center" LineHeight="1.2" LineBreakMode="WordWrap" Margin="0,4,0,0" />
 
                         <!-- CUPOS -->
                         <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0">
-                            <Label Text="Alumnos" FontSize="16" TextColor="{StaticResource TextPrimary}" />
+                            <Label Text="Alumnos" FontSize="16" FontAttributes="Bold" TextColor="{StaticResource TextPrimary}" />
                             <Label Grid.Column="1" Text="{Binding AsesoriaSeleccionada.NumeroAlumnos, StringFormat='{0}/{1} cupos'}" FontSize="14" TextColor="{StaticResource TextPrimary}" />
                         </Grid>
 

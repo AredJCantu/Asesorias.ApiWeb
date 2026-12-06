@@ -118,4 +118,28 @@ public class InscripcionController : ControllerBase
             return BadRequest(ex.Errores);
         }
     }
+
+    /// Obtiene los detalles completos de una solicitud específica
+    [HttpGet("solicitudes/{id:int}")]
+    public async Task<IActionResult> GetInscripcionById(int id)
+    {
+        try
+        {
+            // Nota: Asegúrate de tener este método en tu InscripcionService del backend.
+            // Debería buscar la solicitud por ID, verificar que pertenezca al alumno (GetUserId)
+            // y devolver un DetallesInscripcionDTO con los datos de la Asesoría.
+            var data = await _service.GetInscripcionByIdAsync(id, GetUserId());
+
+            if (data == null)
+            {
+                return NotFound();
+            }
+
+            return Ok(data);
+        }
+        catch (ApiValidationException ex)
+        {
+            return BadRequest(ex.Errores);
+        }
+    }
 }

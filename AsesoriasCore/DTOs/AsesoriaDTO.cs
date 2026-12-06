@@ -32,6 +32,14 @@ namespace AsesoriasCore.DTOs
         public string? EstadoInscripcion { get; set; }
     }
 
+    public class ValidarHorarioDTO
+    {
+        public int UserId { get; set; }
+        public DateOnly Fecha { get; set; }
+        public int Hora { get; set; }
+        public int ExcluirAsesoriaId { get; set; }
+    }
+
 
     public class CreateEditAsesoriaDTO
     {

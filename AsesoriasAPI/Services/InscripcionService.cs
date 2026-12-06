@@ -1,6 +1,7 @@
 using AsesoriasAPI.Mappers;
 using AsesoriasAPI.Models.Entities;
 using AsesoriasAPI.Repositories;
+using AsesoriasAPI.Validators;
 using AsesoriasCore.Common;
 using AsesoriasCore.DTOs;
 
@@ -11,13 +12,13 @@ public class InscripcionService
 {
     private readonly InscripcionRepository _repository;
     private readonly AsesoriaRepository _asesorias;
-    private readonly HorarioService _horarios;
+    private readonly HorarioValidator _horarioValidator;
 
-    public InscripcionService(InscripcionRepository repository, AsesoriaRepository asesorias, HorarioService horarios)
+    public InscripcionService(InscripcionRepository repository, AsesoriaRepository asesorias, HorarioValidator horarios)
     {
         _repository = repository;
         _asesorias = asesorias;
-        _horarios = horarios;
+        _horarioValidator = horarios;
     }
 
 
@@ -71,7 +72,18 @@ public class InscripcionService
         }
 
 
-        await _horarios.VerificarSinEmpalmeAsync(user, asesoria.Fecha, asesoria.Hora);
+        var validacionHorario = await _horarioValidator.ValidateAsync(new ValidarHorarioDTO
+        {
+            UserId = user,
+            Fecha = asesoria.Fecha,
+            Hora = asesoria.Hora,
+            ExcluirAsesoriaId = 0 // O el ID de la asesoría si estás editando
+        });
+        if (!validacionHorario.IsValid)
+        {
+            // Lanza la excepción con los errores que acumuló FluentValidation
+            throw new ApiValidationException((List<string>)validacionHorario.Errors.Select(e => e.ErrorMessage));
+        }
 
         var entity = new Inscripcion
         {
@@ -171,4 +183,20 @@ public class InscripcionService
 
         return (await _repository.GetDetalleAsync(entity.Id))!.ToDTO();
     }
+    public async Task<DetallesInscripcionDTO?> GetInscripcionByIdAsync(int id, int user)
+    {
+        // 1. Buscamos la inscripción con sus dependencias
+        var entity = await _repository.GetDetalleAsync(id);
+
+        // 2. Verificamos que exista y que pertenezca al usuario
+        if (entity == null || entity.IdAlumno != user)
+        {
+            return null;
+        }
+
+        // 3. Usamos el mapper
+        return entity.ToDetallesDTO();
+    }  
+
+
 }
