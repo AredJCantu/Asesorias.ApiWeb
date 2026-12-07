@@ -2,85 +2,209 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="Asesorias.Maui.Views.LoginView"
-             Title="LoginView" 
-             Shell.NavBarIsVisible="False"             
-             BackgroundColor="{StaticResource Background}">
+             Title="LoginView"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="#002251">
 
-    <ScrollView>
-        <VerticalStackLayout VerticalOptions="Center" Margin="24,40,24,40" Spacing="24">
+    <ContentPage.Resources>
+      
+        <Color x:Key="Navy">#002251</Color>
+        <Color x:Key="Deep">#082D60</Color>
+        <Color x:Key="Ocean">#2C4870</Color>
+        <Color x:Key="Slate">#59697F</Color>
+        <Color x:Key="Silver">#8F8F8F</Color>
+        <Color x:Key="Ice">#E8EEF7</Color>
 
-            <!-- HEADER -->
-            <VerticalStackLayout Spacing="8" HorizontalOptions="Center">
-                <Label Text="Bienvenido a Soft Academia" FontSize="24" FontAttributes="Bold" HorizontalTextAlignment="Center" />
-                <Label Text="Ingresa con tu matrícula para continuar." FontSize="14" TextColor="{StaticResource TextSecondary}" HorizontalTextAlignment="Center" />
-            </VerticalStackLayout>
+        <Style x:Key="FieldLabel" TargetType="Label">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="CharacterSpacing" Value="1.5" />
+            <Setter Property="TextColor" Value="{StaticResource Silver}" />
+            <Setter Property="Margin" Value="2,0,0,8" />
+        </Style>
 
-            <!-- FORMULARIO (Tarjeta Neumórfica) -->
-            <Border BackgroundColor="{StaticResource Surface}" 
-                    Stroke="{StaticResource Border}" 
-                    StrokeThickness="1" 
-                    StrokeShape="RoundRectangle 20" 
-                    Padding="24">
-                <Border.Shadow>
-                    <Shadow Brush="#D9DCE2" Offset="6,6" Radius="12" Opacity="0.5" />
-                </Border.Shadow>
+        <Style x:Key="FieldBox" TargetType="Border">
+            <Setter Property="BackgroundColor" Value="{StaticResource Navy}" />
+            <Setter Property="Stroke" Value="{StaticResource Ocean}" />
+            <Setter Property="StrokeThickness" Value="1" />
+            <Setter Property="StrokeShape" Value="RoundRectangle 16" />
+            <Setter Property="Padding" Value="16,0" />
+            <Setter Property="HeightRequest" Value="56" />
+        </Style>
 
-                <VerticalStackLayout Spacing="16">
+        <Style x:Key="FieldIcon" TargetType="Path">
+            <Setter Property="Stroke" Value="{StaticResource Slate}" />
+            <Setter Property="StrokeThickness" Value="1.8" />
+            <Setter Property="Fill" Value="Transparent" />
+            <Setter Property="WidthRequest" Value="20" />
+            <Setter Property="HeightRequest" Value="20" />
+            <Setter Property="Aspect" Value="Uniform" />
+            <Setter Property="VerticalOptions" Value="Center" />
+        </Style>
+    </ContentPage.Resources>
 
-                    <!-- Matrícula -->
-                    <VerticalStackLayout>
-                        <Label Text="Matrícula" Style="{StaticResource FormLabel}" />
-                        <Border Style="{StaticResource InputContainer}">
-                            <Entry Placeholder="Ej. 12345678" 
-                                   Text="{Binding AlumnoLogin.Matricula}"
-                                   Keyboard="Text" 
-                                   FontSize="14" 
-                                   TextColor="{StaticResource TextPrimary}" 
-                                   PlaceholderColor="{StaticResource Disabled}" />
-                        </Border>
+    <Grid>
+      
+        <Grid.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#082D60" Offset="0.0" />
+                <GradientStop Color="#002251" Offset="0.6" />
+                <GradientStop Color="#001A3F" Offset="1.0" />
+            </LinearGradientBrush>
+        </Grid.Background>
+
+       
+        <Ellipse Stroke="#2C4870" StrokeThickness="1.5" Opacity="0.5"
+                 WidthRequest="320" HeightRequest="320"
+                 HorizontalOptions="End" VerticalOptions="Start" Margin="0,-140,-140,0" />
+        <Ellipse Stroke="#59697F" StrokeThickness="1" Opacity="0.35"
+                 WidthRequest="220" HeightRequest="220"
+                 HorizontalOptions="End" VerticalOptions="Start" Margin="0,-90,-90,0" />
+        <Ellipse Fill="#2C4870" Opacity="0.25"
+                 WidthRequest="260" HeightRequest="260"
+                 HorizontalOptions="Start" VerticalOptions="End" Margin="-130,0,0,-110" />
+
+        <ScrollView>
+            <VerticalStackLayout Padding="28,64,28,36" Spacing="36">
+
+                
+                <HorizontalStackLayout Spacing="12">
+                    <Border WidthRequest="44" HeightRequest="44"
+                            StrokeShape="RoundRectangle 14"
+                            StrokeThickness="0">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#59697F" Offset="0" />
+                                <GradientStop Color="#2C4870" Offset="1" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                       
+                        <Path Data="M12,3 L1,9 L12,15 L21,10.1 L21,17 L23,17 L23,9 Z M5,13.2 L5,17.2 L12,21 L19,17.2 L19,13.2 L12,17 Z"
+                              Fill="#E8EEF7" Aspect="Uniform"
+                              WidthRequest="24" HeightRequest="24"
+                              HorizontalOptions="Center" VerticalOptions="Center" />
+                    </Border>
+                    <VerticalStackLayout VerticalOptions="Center" Spacing="0">
+                        <Label Text="SOFT" FontSize="12" FontAttributes="Bold"
+                               CharacterSpacing="3" TextColor="{StaticResource Silver}" />
+                        <Label Text="Academia" FontSize="18" FontAttributes="Bold"
+                               TextColor="{StaticResource Ice}" />
                     </VerticalStackLayout>
+                </HorizontalStackLayout>
 
-                    <!-- Contraseña -->
-                    <VerticalStackLayout>
-                        <Label Text="Contraseña" Style="{StaticResource FormLabel}" />
-                        <Border Style="{StaticResource InputContainer}">
-                            <Entry Placeholder="••••••••" 
-                                   Text="{Binding AlumnoLogin.Contrasenia}"
-                                   IsPassword="True" 
-                                   FontSize="14" 
-                                   TextColor="{StaticResource TextPrimary}" 
-                                   PlaceholderColor="{StaticResource Disabled}" />
-                        </Border>
-                    </VerticalStackLayout>
-                    <Label Text="{Binding Error}" 
-       TextColor="Red" 
-       IsVisible="{Binding HasError}" 
-       HorizontalTextAlignment="Center" />
-                    <!-- Botón Iniciar Sesión -->
-                    <Button Text="Iniciar Sesión" 
-                            Command="{Binding LoginCommand}"
-                            Style="{StaticResource PrimaryButton}" 
-                            HeightRequest="48" 
-                            CornerRadius="10" 
-                            Margin="0,10,0,0" />
-
-                    <!-- Botón Olvidé Contraseña -->
-
+                <VerticalStackLayout Spacing="10" Margin="0,24,0,0">
+                    <Label Text="Hola de nuevo"
+                           FontSize="34" FontAttributes="Bold"
+                           TextColor="{StaticResource Ice}" />
+                    <BoxView HeightRequest="4" WidthRequest="48" CornerRadius="2"
+                             Color="{StaticResource Slate}" HorizontalOptions="Start" />
+                    <Label Text="Ingresa con tu matrícula para continuar."
+                           FontSize="15" TextColor="{StaticResource Silver}" />
                 </VerticalStackLayout>
-            </Border>
 
-            <!-- LINK A REGISTRO -->
-            <HorizontalStackLayout HorizontalOptions="Center" Spacing="4">
-                <Label Text="¿No tienes cuenta?" FontSize="14" TextColor="{StaticResource TextSecondary}" VerticalOptions="Center" />
-                <Button Text="Regístrate aquí" 
-                        BackgroundColor="Transparent" 
-                        TextColor="{StaticResource Primary}" 
-                        FontAttributes="Bold" 
-                        FontSize="14" 
-                        Padding="0"
-                        Command="{Binding GoToRegisterCommand}" />
-            </HorizontalStackLayout>
+                
+                <Border StrokeThickness="1"
+                        Stroke="#2C4870"
+                        StrokeShape="RoundRectangle 28"
+                        Padding="22,28">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#0E3468" Offset="0" />
+                            <GradientStop Color="#082D60" Offset="1" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Border.Shadow>
+                        <Shadow Brush="#000000" Offset="0,16" Radius="32" Opacity="0.35" />
+                    </Border.Shadow>
 
-        </VerticalStackLayout>
-    </ScrollView>
+                    <VerticalStackLayout Spacing="20">
+
+                        
+                        <VerticalStackLayout>
+                            <Label Text="MATRÍCULA" Style="{StaticResource FieldLabel}" />
+                            <Border Style="{StaticResource FieldBox}">
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                               
+                                    <Path Style="{StaticResource FieldIcon}"
+                                          Data="M12,12 A4,4 0 1 0 12,4 A4,4 0 1 0 12,12 Z M4,21 C4,16.6 7.6,14 12,14 C16.4,14 20,16.6 20,21" />
+                                    <Entry Grid.Column="1"
+                                           Placeholder="Ej. 12345678"
+                                           Text="{Binding AlumnoLogin.Matricula}"
+                                           Keyboard="Text"
+                                           FontSize="15"
+                                           TextColor="{StaticResource Ice}"
+                                           PlaceholderColor="{StaticResource Slate}"
+                                           VerticalOptions="Center" />
+                                </Grid>
+                            </Border>
+                        </VerticalStackLayout>
+
+                      
+                        <VerticalStackLayout>
+                            <Label Text="CONTRASEÑA" Style="{StaticResource FieldLabel}" />
+                            <Border Style="{StaticResource FieldBox}">
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                                  
+                                    <Path Style="{StaticResource FieldIcon}"
+                                          Data="M5,11 L19,11 L19,21 L5,21 Z M8,11 L8,7.5 C8,5 9.8,3 12,3 C14.2,3 16,5 16,7.5 L16,11" />
+                                    <Entry Grid.Column="1"
+                                           Placeholder="••••••••"
+                                           Text="{Binding AlumnoLogin.Contrasenia}"
+                                           IsPassword="True"
+                                           FontSize="15"
+                                           TextColor="{StaticResource Ice}"
+                                           PlaceholderColor="{StaticResource Slate}"
+                                           VerticalOptions="Center" />
+                                </Grid>
+                            </Border>
+                        </VerticalStackLayout>
+
+                       
+                        <Border IsVisible="{Binding HasError}"
+                                BackgroundColor="#3A1F2B"
+                                Stroke="#7A3B4A"
+                                StrokeThickness="1"
+                                StrokeShape="RoundRectangle 12"
+                                Padding="14,10">
+                            <Label Text="{Binding Error}"
+                                   TextColor="#F2B8C2"
+                                   FontSize="13"
+                                   HorizontalTextAlignment="Center" />
+                        </Border>
+
+                      
+                        <Button Text="Iniciar Sesión"
+                                Command="{Binding LoginCommand}"
+                                TextColor="{StaticResource Navy}"
+                                BackgroundColor="{StaticResource Ice}"
+                                FontAttributes="Bold"
+                                FontSize="16"
+                                CharacterSpacing="0.5"
+                                HeightRequest="56"
+                                CornerRadius="16"
+                                Margin="0,6,0,0">
+                            <Button.Shadow>
+                                <Shadow Brush="#000000" Offset="0,8" Radius="18" Opacity="0.3" />
+                            </Button.Shadow>
+                        </Button>
+
+                    </VerticalStackLayout>
+                </Border>
+
+             
+                <HorizontalStackLayout HorizontalOptions="Center" Spacing="4">
+                    <Label Text="¿No tienes cuenta?" FontSize="14"
+                           TextColor="{StaticResource Silver}" VerticalOptions="Center" />
+                    <Button Text="Regístrate aquí"
+                            BackgroundColor="Transparent"
+                            TextColor="{StaticResource Ice}"
+                            FontAttributes="Bold"
+                            FontSize="14"
+                            Padding="0"
+                            Command="{Binding GoToRegisterCommand}" />
+                </HorizontalStackLayout>
+
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
 </ContentPage>

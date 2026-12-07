@@ -7,179 +7,430 @@
              x:Name="AgendaPage"
              Title="AgendaView"
              Shell.NavBarIsVisible="False"
-             BackgroundColor="{StaticResource Background}"
+             BackgroundColor="#002251"
              x:DataType="vm:AsesoriasViewModel">
 
     <ContentPage.Resources>
         <converters:StringEqualsConverter x:Key="StringEqualsConverter" />
         <converters:ProgresoConverter x:Key="ProgresoConverter" />
+
+
+        <Color x:Key="Navy">#002251</Color>
+        <Color x:Key="Deep">#082D60</Color>
+        <Color x:Key="Ocean">#2C4870</Color>
+        <Color x:Key="Slate">#59697F</Color>
+        <Color x:Key="Silver">#8F8F8F</Color>
+        <Color x:Key="Ice">#E8EEF7</Color>
+
+        
+        <Color x:Key="StPendiente">#E3B872</Color>
+        <Color x:Key="StAceptado">#7FC8A9</Color>
+        <Color x:Key="StRechazado">#E58A97</Color>
+
+        <Style x:Key="IconPath" TargetType="Path">
+            <Setter Property="Stroke" Value="{StaticResource Silver}" />
+            <Setter Property="StrokeThickness" Value="1.8" />
+            <Setter Property="Fill" Value="Transparent" />
+            <Setter Property="Aspect" Value="Uniform" />
+            <Setter Property="VerticalOptions" Value="Center" />
+        </Style>
+
+        <Style x:Key="CancelButton" TargetType="Button">
+            <Setter Property="Text" Value="Cancelar inscripción" />
+            <Setter Property="BackgroundColor" Value="Transparent" />
+            <Setter Property="BorderColor" Value="{StaticResource StRechazado}" />
+            <Setter Property="BorderWidth" Value="1.2" />
+            <Setter Property="TextColor" Value="{StaticResource StRechazado}" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="HeightRequest" Value="38" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="HorizontalOptions" Value="Fill" />
+            <Setter Property="VerticalOptions" Value="Center" />
+        </Style>
+
+        
+        <Style x:Key="TabLabel" TargetType="Label">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="TextColor" Value="{StaticResource Silver}" />
+            <Setter Property="HorizontalOptions" Value="Center" />
+        </Style>
     </ContentPage.Resources>
 
     <Grid>
+        <Grid.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#082D60" Offset="0.0" />
+                <GradientStop Color="#002251" Offset="0.55" />
+                <GradientStop Color="#001A3F" Offset="1.0" />
+            </LinearGradientBrush>
+        </Grid.Background>
+
+
+        <Ellipse Stroke="#2C4870" StrokeThickness="1.5" Opacity="0.45"
+                 WidthRequest="280" HeightRequest="280"
+                 HorizontalOptions="End" VerticalOptions="Start" Margin="0,-150,-120,0" />
+
         <Grid RowDefinitions="Auto,*,Auto">
-            <!-- HEADER -->
-            <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="16,24,16,16">
-                <Label Text="Mis inscripciones" FontSize="24" FontAttributes="Bold" VerticalOptions="Center" TextColor="{StaticResource TextPrimary}" />
-                <Border Grid.Column="1" WidthRequest="56" HeightRequest="56" StrokeShape="RoundRectangle 28" BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource Border}" StrokeThickness="1" VerticalOptions="Center">
+
+          
+            <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="24,40,24,20">
+                <VerticalStackLayout Spacing="6" VerticalOptions="Center">
+                    <Label Text="AGENDA" FontSize="12" FontAttributes="Bold"
+                           CharacterSpacing="3" TextColor="{StaticResource Silver}" />
+                    <Label Text="Mis inscripciones" FontSize="28" FontAttributes="Bold"
+                           TextColor="{StaticResource Ice}" />
+                    <BoxView HeightRequest="4" WidthRequest="40" CornerRadius="2"
+                             Color="{StaticResource Slate}" HorizontalOptions="Start" />
+                </VerticalStackLayout>
+
+               
+                <Border Grid.Column="1"
+                        StrokeShape="RoundRectangle 18" StrokeThickness="1"
+                        Stroke="{StaticResource Slate}" BackgroundColor="{StaticResource Deep}"
+                        Padding="14,10" VerticalOptions="Center">
                     <Border.GestureRecognizers>
                         <TapGestureRecognizer Command="{Binding ToggleMenuCommand}" />
                     </Border.GestureRecognizers>
-                    <Label Text="🧑‍🎓" FontSize="30" HorizontalOptions="Center" VerticalOptions="Center" />
+                    <HorizontalStackLayout Spacing="8">
+                        <Path Data="M12,3 L1,9 L12,15 L21,10.1 L21,17 L23,17 L23,9 Z M5,13.2 L5,17.2 L12,21 L19,17.2 L19,13.2 L12,17 Z"
+                              Fill="#E8EEF7" Aspect="Uniform"
+                              WidthRequest="20" HeightRequest="20" VerticalOptions="Center" />
+                        <Label Text="Cuenta" FontSize="13" FontAttributes="Bold"
+                               TextColor="{StaticResource Ice}" VerticalOptions="Center" />
+                    </HorizontalStackLayout>
                 </Border>
             </Grid>
 
-            <!-- LISTA DE INSCRIPCIONES -->
-            <CollectionView Grid.Row="1" Margin="16,0,16,0" ItemsSource="{Binding MiAgenda}">
+          
+            <CollectionView Grid.Row="1" Margin="20,0,20,0" ItemsSource="{Binding MiAgenda}">
+
+                <CollectionView.EmptyView>
+                    <VerticalStackLayout Spacing="8" VerticalOptions="Center" Padding="30">
+                        <Label Text="Aún no tienes inscripciones" FontSize="18" FontAttributes="Bold"
+                               TextColor="{StaticResource Ice}" HorizontalTextAlignment="Center" />
+                        <Label Text="Ve a Inicio y elige una asesoría para inscribirte."
+                               FontSize="13" TextColor="{StaticResource Silver}"
+                               HorizontalTextAlignment="Center" />
+                    </VerticalStackLayout>
+                </CollectionView.EmptyView>
+
                 <CollectionView.ItemTemplate>
                     <DataTemplate x:DataType="x:Object">
-                        <Border BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource Border}" StrokeThickness="1" StrokeShape="RoundRectangle 16" Padding="16" Margin="0,0,0,12">
-                            <Border.GestureRecognizers>
-                                <TapGestureRecognizer Command="{Binding BindingContext.AbrirModalCommand, Source={x:Reference AgendaPage}}" CommandParameter="{Binding .}" />
-                            </Border.GestureRecognizers>
+                        <Border StrokeThickness="1" Stroke="#2C4870"
+                                StrokeShape="RoundRectangle 22"
+                                Padding="0" Margin="0,0,0,14">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                    <GradientStop Color="#0E3468" Offset="0" />
+                                    <GradientStop Color="#082D60" Offset="1" />
+                                </LinearGradientBrush>
+                            </Border.Background>
                             <Border.Shadow>
-                                <Shadow Brush="#D9DCE2" Offset="0,4" Radius="8" Opacity="0.4" />
+                                <Shadow Brush="#000000" Offset="0,10" Radius="20" Opacity="0.3" />
                             </Border.Shadow>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding BindingContext.AbrirModalCommand, Source={x:Reference AgendaPage}}"
+                                                      CommandParameter="{Binding .}" />
+                            </Border.GestureRecognizers>
 
-                            <Grid RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="6">
-                                <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
-                                    <HorizontalStackLayout Spacing="6">
-                                        <Label Text="{Binding Fecha, StringFormat='{0:dd MMMM}'}" FontSize="12" TextColor="{StaticResource TextPrimary}" />
-                                        <Label Text="🕒" FontSize="12" TextColor="{StaticResource TextSecondary}" />
-                                        <Label Text="{Binding Hora, StringFormat='{0}:00 pm'}" FontSize="12" TextColor="{StaticResource TextSecondary}" />
-                                    </HorizontalStackLayout>
-                                    <HorizontalStackLayout Grid.Column="1" Spacing="4">
-                                        <!-- PUNTO DE COLOR -->
-                                        <Label Text="•" FontSize="16" VerticalOptions="Center">
-                                            <Label.Triggers>
-                                                <DataTrigger TargetType="Label" Binding="{Binding EstadoInscripcion}" Value="Pendiente">
-                                                    <Setter Property="TextColor" Value="{StaticResource Warning}" />
-                                                </DataTrigger>
-                                                <DataTrigger TargetType="Label" Binding="{Binding EstadoInscripcion}" Value="Aceptada">
-                                                    <Setter Property="TextColor" Value="{StaticResource Success}" />
-                                                </DataTrigger>
-                                                <DataTrigger TargetType="Label" Binding="{Binding EstadoInscripcion}" Value="Aceptado">
-                                                    <Setter Property="TextColor" Value="{StaticResource Success}" />
-                                                </DataTrigger>
-                                                <DataTrigger TargetType="Label" Binding="{Binding EstadoInscripcion}" Value="Rechazada">
-                                                    <Setter Property="TextColor" Value="{StaticResource Error}" />
-                                                </DataTrigger>
-                                                <DataTrigger TargetType="Label" Binding="{Binding EstadoInscripcion}" Value="Rechazado">
-                                                    <Setter Property="TextColor" Value="{StaticResource Error}" />
-                                                </DataTrigger>
-                                            </Label.Triggers>
-                                        </Label>
-                                        <!-- TEXTO DE ESTADO -->
-                                        <Label Text="{Binding EstadoInscripcion}" FontSize="12" FontAttributes="Bold">
-                                            <Label.Triggers>
-                                                <DataTrigger TargetType="Label" Binding="{Binding EstadoInscripcion}" Value="Pendiente">
-                                                    <Setter Property="TextColor" Value="{StaticResource Warning}" />
-                                                </DataTrigger>
-                                                <DataTrigger TargetType="Label" Binding="{Binding EstadoInscripcion}" Value="Aceptada">
-                                                    <Setter Property="TextColor" Value="{StaticResource Success}" />
-                                                </DataTrigger>
-                                                <DataTrigger TargetType="Label" Binding="{Binding EstadoInscripcion}" Value="Aceptado">
-                                                    <Setter Property="TextColor" Value="{StaticResource Success}" />
-                                                </DataTrigger>
-                                                <DataTrigger TargetType="Label" Binding="{Binding EstadoInscripcion}" Value="Rechazada">
-                                                    <Setter Property="TextColor" Value="{StaticResource Error}" />
-                                                </DataTrigger>
-                                                <DataTrigger TargetType="Label" Binding="{Binding EstadoInscripcion}" Value="Rechazado">
-                                                    <Setter Property="TextColor" Value="{StaticResource Error}" />
-                                                </DataTrigger>
-                                            </Label.Triggers>
-                                        </Label>
-                                    </HorizontalStackLayout>
+                            <Grid ColumnDefinitions="6,*">
+
+                               
+                                <BoxView Grid.Column="0" Color="{StaticResource Silver}">
+                                    <BoxView.Triggers>
+                                        <DataTrigger TargetType="BoxView" Binding="{Binding EstadoInscripcion}" Value="Pendiente">
+                                            <Setter Property="Color" Value="{StaticResource StPendiente}" />
+                                        </DataTrigger>
+                                        <DataTrigger TargetType="BoxView" Binding="{Binding EstadoInscripcion}" Value="Aceptada">
+                                            <Setter Property="Color" Value="{StaticResource StAceptado}" />
+                                        </DataTrigger>
+                                        <DataTrigger TargetType="BoxView" Binding="{Binding EstadoInscripcion}" Value="Aceptado">
+                                            <Setter Property="Color" Value="{StaticResource StAceptado}" />
+                                        </DataTrigger>
+                                        <DataTrigger TargetType="BoxView" Binding="{Binding EstadoInscripcion}" Value="Rechazada">
+                                            <Setter Property="Color" Value="{StaticResource StRechazado}" />
+                                        </DataTrigger>
+                                        <DataTrigger TargetType="BoxView" Binding="{Binding EstadoInscripcion}" Value="Rechazado">
+                                            <Setter Property="Color" Value="{StaticResource StRechazado}" />
+                                        </DataTrigger>
+                                    </BoxView.Triggers>
+                                </BoxView>
+
+                                <Grid Grid.Column="1" Padding="16,16,18,16"
+                                      ColumnDefinitions="Auto,*" ColumnSpacing="16">
+
+                                 
+                                    <Border Grid.Column="0" WidthRequest="62" HeightRequest="72"
+                                            BackgroundColor="#002251" Stroke="#2C4870" StrokeThickness="1"
+                                            StrokeShape="RoundRectangle 16" VerticalOptions="Start">
+                                        <VerticalStackLayout VerticalOptions="Center" Spacing="0">
+                                            <Label Text="{Binding Fecha, StringFormat='{0:dd}'}"
+                                                   FontSize="26" FontAttributes="Bold"
+                                                   TextColor="{StaticResource Ice}"
+                                                   HorizontalOptions="Center" />
+                                            <Label Text="{Binding Fecha, StringFormat='{0:MMM}'}"
+                                                   FontSize="11" FontAttributes="Bold" CharacterSpacing="2"
+                                                   TextTransform="Uppercase"
+                                                   TextColor="{StaticResource Silver}"
+                                                   HorizontalOptions="Center" />
+                                        </VerticalStackLayout>
+                                    </Border>
+
+                                  
+                                    <VerticalStackLayout Grid.Column="1" Spacing="10">
+
+                                      
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
+                                                <Path Style="{StaticResource IconPath}" WidthRequest="14" HeightRequest="14"
+                                                      Data="M12,3 A9,9 0 1 0 12,21 A9,9 0 1 0 12,3 Z M12,7 L12,12 L15,14" />
+                                                <Label Text="{Binding Hora, StringFormat='{0}:00 pm'}" FontSize="12"
+                                                       TextColor="{StaticResource Silver}" VerticalOptions="Center" />
+                                            </HorizontalStackLayout>
+
+                                            <Border Grid.Column="1" StrokeShape="RoundRectangle 10" StrokeThickness="1"
+                                                    Padding="10,4" BackgroundColor="#14FFFFFF" Stroke="{StaticResource Slate}">
+                                                <HorizontalStackLayout Spacing="6">
+                                                    <Ellipse WidthRequest="7" HeightRequest="7" VerticalOptions="Center" Fill="{StaticResource Silver}">
+                                                        <Ellipse.Triggers>
+                                                            <DataTrigger TargetType="Ellipse" Binding="{Binding EstadoInscripcion}" Value="Pendiente">
+                                                                <Setter Property="Fill" Value="{StaticResource StPendiente}" />
+                                                            </DataTrigger>
+                                                            <DataTrigger TargetType="Ellipse" Binding="{Binding EstadoInscripcion}" Value="Aceptada">
+                                                                <Setter Property="Fill" Value="{StaticResource StAceptado}" />
+                                                            </DataTrigger>
+                                                            <DataTrigger TargetType="Ellipse" Binding="{Binding EstadoInscripcion}" Value="Aceptado">
+                                                                <Setter Property="Fill" Value="{StaticResource StAceptado}" />
+                                                            </DataTrigger>
+                                                            <DataTrigger TargetType="Ellipse" Binding="{Binding EstadoInscripcion}" Value="Rechazada">
+                                                                <Setter Property="Fill" Value="{StaticResource StRechazado}" />
+                                                            </DataTrigger>
+                                                            <DataTrigger TargetType="Ellipse" Binding="{Binding EstadoInscripcion}" Value="Rechazado">
+                                                                <Setter Property="Fill" Value="{StaticResource StRechazado}" />
+                                                            </DataTrigger>
+                                                        </Ellipse.Triggers>
+                                                    </Ellipse>
+                                                    <Label Text="{Binding EstadoInscripcion}" FontSize="11" FontAttributes="Bold"
+                                                           TextColor="{StaticResource Silver}" VerticalOptions="Center">
+                                                        <Label.Triggers>
+                                                            <DataTrigger TargetType="Label" Binding="{Binding EstadoInscripcion}" Value="Pendiente">
+                                                                <Setter Property="TextColor" Value="{StaticResource StPendiente}" />
+                                                            </DataTrigger>
+                                                            <DataTrigger TargetType="Label" Binding="{Binding EstadoInscripcion}" Value="Aceptada">
+                                                                <Setter Property="TextColor" Value="{StaticResource StAceptado}" />
+                                                            </DataTrigger>
+                                                            <DataTrigger TargetType="Label" Binding="{Binding EstadoInscripcion}" Value="Aceptado">
+                                                                <Setter Property="TextColor" Value="{StaticResource StAceptado}" />
+                                                            </DataTrigger>
+                                                            <DataTrigger TargetType="Label" Binding="{Binding EstadoInscripcion}" Value="Rechazada">
+                                                                <Setter Property="TextColor" Value="{StaticResource StRechazado}" />
+                                                            </DataTrigger>
+                                                            <DataTrigger TargetType="Label" Binding="{Binding EstadoInscripcion}" Value="Rechazado">
+                                                                <Setter Property="TextColor" Value="{StaticResource StRechazado}" />
+                                                            </DataTrigger>
+                                                        </Label.Triggers>
+                                                    </Label>
+                                                </HorizontalStackLayout>
+                                            </Border>
+                                        </Grid>
+
+                                      
+                                        <Label Text="{Binding Materia}" FontSize="21" FontAttributes="Bold"
+                                               TextColor="{StaticResource Ice}"
+                                               LineBreakMode="TailTruncation" />
+
+                                       
+                                        <HorizontalStackLayout Spacing="6">
+                                            <Path Style="{StaticResource IconPath}" WidthRequest="13" HeightRequest="13"
+                                                  Data="M12,12 A4,4 0 1 0 12,4 A4,4 0 1 0 12,12 Z M4,21 C4,16.6 7.6,14 12,14 C16.4,14 20,16.6 20,21" />
+                                            <Label Text="{Binding Tutor, StringFormat='-{0}-'}" FontSize="12"
+                                                   TextColor="{StaticResource Silver}" VerticalOptions="Center" />
+                                        </HorizontalStackLayout>
+
+                                     
+                                        <VerticalStackLayout Spacing="6">
+                                            <HorizontalStackLayout Spacing="6" HorizontalOptions="End">
+                                                <Path Style="{StaticResource IconPath}" WidthRequest="14" HeightRequest="14"
+                                                      Data="M9,11 A3,3 0 1 0 9,5 A3,3 0 1 0 9,11 Z M3,20 C3,16.5 5.7,14 9,14 C12.3,14 15,16.5 15,20 M16,5 A3,3 0 0 1 16,11 M18,14 C20,14.6 21,16.8 21,20" />
+                                                <Label Text="{Binding NumeroAlumnos, StringFormat='{0}/{1}'}" FontSize="12"
+                                                       TextColor="{StaticResource Silver}" VerticalOptions="Center" />
+                                            </HorizontalStackLayout>
+                                            <ProgressBar Progress="{Binding ., Converter={StaticResource ProgresoConverter}}"
+                                                         ProgressColor="{StaticResource Ice}"
+                                                         BackgroundColor="{StaticResource Ocean}"
+                                                         HeightRequest="5" />
+                                        </VerticalStackLayout>
+
+                                        
+                                        <Grid>
+                                            <Button Style="{StaticResource CancelButton}"
+                                                    IsVisible="{Binding EstadoInscripcion, Converter={StaticResource StringEqualsConverter}, ConverterParameter='Pendiente'}"
+                                                    Command="{Binding BindingContext.CancelarInscripcionCommand, Source={x:Reference AgendaPage}}"
+                                                    CommandParameter="{Binding .}" />
+                                            <Button Style="{StaticResource CancelButton}"
+                                                    IsVisible="{Binding EstadoInscripcion, Converter={StaticResource StringEqualsConverter}, ConverterParameter='Aceptado'}"
+                                                    Command="{Binding BindingContext.CancelarInscripcionCommand, Source={x:Reference AgendaPage}}"
+                                                    CommandParameter="{Binding .}" />
+                                        </Grid>
+                                    </VerticalStackLayout>
                                 </Grid>
-
-                                <Grid Grid.Row="1" ColumnDefinitions="*,Auto">
-                                    <Label Text="{Binding Materia}" FontSize="20" FontAttributes="Bold" VerticalOptions="Center" TextColor="{StaticResource TextPrimary}" />
-
-                                    <Button Grid.Column="1" Text="Cancelar" 
-                                            IsVisible="{Binding EstadoInscripcion, Converter={StaticResource StringEqualsConverter}, ConverterParameter='Pendiente'}" 
-                                            Command="{Binding BindingContext.CancelarInscripcionCommand, Source={x:Reference AgendaPage}}" 
-                                            CommandParameter="{Binding .}"
-                                            BackgroundColor="{StaticResource Error}" TextColor="White" FontAttributes="Bold" CornerRadius="6" HeightRequest="36" WidthRequest="90" Padding="0"/>
-
-                                    <Button Grid.Column="1" Text="Cancelar" 
-                                            IsVisible="{Binding EstadoInscripcion, Converter={StaticResource StringEqualsConverter}, ConverterParameter='Aceptado'}" 
-                                            Command="{Binding BindingContext.CancelarInscripcionCommand, Source={x:Reference AgendaPage}}" 
-                                            CommandParameter="{Binding .}"
-                                            BackgroundColor="{StaticResource Error}" TextColor="White" FontAttributes="Bold" CornerRadius="6" HeightRequest="36" WidthRequest="90" Padding="0"/>
-                                </Grid>
-
-                                <Grid Grid.Row="2" ColumnDefinitions="*,Auto">
-                                    <Label Text="{Binding Tutor, StringFormat='-{0}-'}" FontSize="12" TextColor="{StaticResource TextSecondary}" />
-                                    <Label Grid.Column="1" Text="{Binding NumeroAlumnos, StringFormat='{0}/{1}'}" FontSize="12" TextColor="{StaticResource TextSecondary}" />
-                                </Grid>
-                                <ProgressBar Grid.Row="3" Progress="{Binding ., Converter={StaticResource ProgresoConverter}}" ProgressColor="{StaticResource TextPrimary}" BackgroundColor="{StaticResource Border}" HeightRequest="4" Margin="0,4,0,0"/>
                             </Grid>
                         </Border>
                     </DataTemplate>
                 </CollectionView.ItemTemplate>
             </CollectionView>
 
-            <!-- BOTTOM NAV -->
-            <Border Grid.Row="2" BackgroundColor="#F4F5F7" Stroke="{StaticResource Border}" StrokeThickness="1" StrokeShape="Rectangle" Padding="16,10">
-                <Grid ColumnDefinitions="*,Auto,*" VerticalOptions="Center">
-                    <Label Grid.Column="0" Text="Mis asesorías" FontSize="15" TextColor="{StaticResource TextSecondary}" HorizontalOptions="Center" VerticalOptions="Center">
-                        <Label.GestureRecognizers>
+           
+            <Border Grid.Row="2" Margin="20,8,20,24" Padding="8"
+                    StrokeShape="RoundRectangle 26" StrokeThickness="1" Stroke="#2C4870"
+                    BackgroundColor="#082D60">
+                <Border.Shadow>
+                    <Shadow Brush="#000000" Offset="0,10" Radius="24" Opacity="0.4" />
+                </Border.Shadow>
+
+                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="6">
+                    <!-- Mis asesorías -->
+                    <Border Grid.Column="0" StrokeThickness="0" StrokeShape="RoundRectangle 18"
+                            BackgroundColor="Transparent" Padding="8,8">
+                        <Border.GestureRecognizers>
                             <TapGestureRecognizer Command="{Binding GoToMisAsesoriasCommand}" />
-                        </Label.GestureRecognizers>
-                    </Label>
-                    <Border Grid.Column="1" WidthRequest="56" HeightRequest="56" BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource Border}" StrokeThickness="1" StrokeShape="RoundRectangle 28" HorizontalOptions="Center">
-                        <Border.Shadow>
-                            <Shadow Brush="#D9DCE2" Offset="4,4" Radius="10" Opacity="0.3" />
-                        </Border.Shadow>
-                        <Label Text="🏠" FontSize="24" HorizontalOptions="Center" VerticalOptions="Center">
-                            <Label.GestureRecognizers>
-                                <TapGestureRecognizer Command="{Binding GoToMainCommand}" />
-                            </Label.GestureRecognizers>
-                        </Label>
+                        </Border.GestureRecognizers>
+                        <VerticalStackLayout Spacing="4">
+                            <Path Style="{StaticResource IconPath}" WidthRequest="20" HeightRequest="20"
+                                  HorizontalOptions="Center"
+                                  Data="M4,4 L10,4 C11.1,4 12,4.9 12,6 L12,20 C12,19 11.1,18 10,18 L4,18 Z M20,4 L14,4 C12.9,4 12,4.9 12,6 L12,20 C12,19 12.9,18 14,18 L20,18 Z" />
+                            <Label Text="Mis asesorías" Style="{StaticResource TabLabel}" />
+                        </VerticalStackLayout>
                     </Border>
-                    <Border Grid.Column="2" Style="{StaticResource ActiveTabStyle}">
-                        <Label Text="Mi agenda" FontSize="15" TextColor="{StaticResource TextPrimary}" FontAttributes="Bold" VerticalOptions="Center" />
+
+                    
+                    <Border Grid.Column="1" StrokeThickness="0" StrokeShape="RoundRectangle 18"
+                            BackgroundColor="Transparent" Padding="8,8">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding GoToMainCommand}" />
+                        </Border.GestureRecognizers>
+                        <VerticalStackLayout Spacing="4">
+                            <Path Style="{StaticResource IconPath}" WidthRequest="20" HeightRequest="20"
+                                  HorizontalOptions="Center"
+                                  Data="M3,11 L12,3 L21,11 M5,9.5 L5,21 L10,21 L10,15 L14,15 L14,21 L19,21 L19,9.5" />
+                            <Label Text="Inicio" Style="{StaticResource TabLabel}" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Mi agenda -->
+                    <Border Grid.Column="2" StrokeThickness="0" StrokeShape="RoundRectangle 18"
+                            BackgroundColor="#E8EEF7" Padding="8,8">
+                        <VerticalStackLayout Spacing="4">
+                            <Path Stroke="#002251" StrokeThickness="1.8" Fill="Transparent" Aspect="Uniform"
+                                  WidthRequest="20" HeightRequest="20" HorizontalOptions="Center"
+                                  Data="M4,6 L20,6 L20,20 L4,20 Z M4,10 L20,10 M8,3 L8,7 M16,3 L16,7" />
+                            <Label Text="Mi agenda" FontSize="11" FontAttributes="Bold"
+                                   TextColor="{StaticResource Navy}" HorizontalOptions="Center" />
+                        </VerticalStackLayout>
                     </Border>
                 </Grid>
             </Border>
         </Grid>
 
-        <!-- MENÚ EMOJI -->
+      
         <Grid IsVisible="{Binding IsMenuVisible}" ZIndex="99">
             <BoxView Color="Transparent">
                 <BoxView.GestureRecognizers>
                     <TapGestureRecognizer Command="{Binding ToggleMenuCommand}" />
                 </BoxView.GestureRecognizers>
             </BoxView>
-            <Border BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource Border}" StrokeThickness="1" StrokeShape="RoundRectangle 12" Padding="16,10" HorizontalOptions="End" VerticalOptions="Start" WidthRequest="120" Margin="0,90,16,0">
-                <Button Text="Log out" Command="{Binding LogoutCommand}" BackgroundColor="Transparent" TextColor="{StaticResource TextPrimary}" FontSize="14" FontAttributes="Bold" HorizontalOptions="Center" />
+            <Border BackgroundColor="#082D60" Stroke="#2C4870" StrokeThickness="1"
+                    StrokeShape="RoundRectangle 16" Padding="8"
+                    HorizontalOptions="End" VerticalOptions="Start"
+                    WidthRequest="160" Margin="0,100,24,0">
+                <Border.Shadow>
+                    <Shadow Brush="#000000" Offset="0,10" Radius="20" Opacity="0.4" />
+                </Border.Shadow>
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" Padding="8,0">
+                    <Path Style="{StaticResource IconPath}" WidthRequest="16" HeightRequest="16"
+                          Stroke="{StaticResource StRechazado}"
+                          Data="M15,4 L19,4 L19,20 L15,20 M10,8 L14,12 L10,16 M14,12 L4,12" />
+                    <Button Grid.Column="1" Text="Cerrar sesión" Command="{Binding LogoutCommand}"
+                            BackgroundColor="Transparent" TextColor="{StaticResource StRechazado}"
+                            FontSize="14" FontAttributes="Bold" Padding="0"
+                            HorizontalOptions="Start" />
+                </Grid>
             </Border>
         </Grid>
 
-        <!-- ... (código superior intacto) ... -->
-
-        <!-- MODAL DE DETALLE -->
+      
         <Grid IsVisible="{Binding IsModalVisible}" ZIndex="100">
-            <BoxView Color="#80000000">
+            <BoxView Color="#B3001029">
                 <BoxView.GestureRecognizers>
                     <TapGestureRecognizer Command="{Binding CerrarModalCommand}" />
                 </BoxView.GestureRecognizers>
             </BoxView>
 
-            <Border VerticalOptions="Center" HorizontalOptions="Fill" Margin="30, 0" BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource TextPrimary}" StrokeThickness="1.5" StrokeShape="RoundRectangle 16" Padding="24">
-                <VerticalStackLayout Spacing="16">
-                    <VerticalStackLayout Spacing="4">
-                        <Label Text="{Binding AsesoriaSeleccionada.Materia}" FontSize="22" FontAttributes="Bold" HorizontalTextAlignment="Center" TextColor="{StaticResource TextPrimary}" />
-                        <Label Text="{Binding AsesoriaSeleccionada.Tutor, StringFormat='-{0}-'}" FontSize="14" TextColor="{StaticResource TextSecondary}" HorizontalTextAlignment="Center" />
+            <Border VerticalOptions="Center" HorizontalOptions="Fill" Margin="26,0"
+                    StrokeShape="RoundRectangle 28" StrokeThickness="1" Stroke="#59697F"
+                    Padding="24,28">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#0E3468" Offset="0" />
+                        <GradientStop Color="#002251" Offset="1" />
+                    </LinearGradientBrush>
+                </Border.Background>
+                <Border.Shadow>
+                    <Shadow Brush="#000000" Offset="0,16" Radius="32" Opacity="0.5" />
+                </Border.Shadow>
+
+                <VerticalStackLayout Spacing="18">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="DETALLE" FontSize="11" FontAttributes="Bold" CharacterSpacing="3"
+                               TextColor="{StaticResource Silver}" HorizontalTextAlignment="Center" />
+                        <Label Text="{Binding AsesoriaSeleccionada.Materia}" FontSize="24" FontAttributes="Bold"
+                               TextColor="{StaticResource Ice}" HorizontalTextAlignment="Center" />
+                        <Label Text="{Binding AsesoriaSeleccionada.Tutor, StringFormat='-{0}-'}" FontSize="14"
+                               TextColor="{StaticResource Silver}" HorizontalTextAlignment="Center" />
                     </VerticalStackLayout>
 
-                    <Grid ColumnDefinitions="*,Auto" Margin="0,10,0,0">
-                        <Label Text="{Binding AsesoriaSeleccionada.Fecha, StringFormat='{0:dd MMMM}'}" FontSize="14" TextColor="{StaticResource TextPrimary}" />
-                        <Label Grid.Column="1" Text="{Binding AsesoriaSeleccionada.Hora, StringFormat='{0}:00 hrs'}" FontSize="14" TextColor="{StaticResource TextPrimary}" />
+                    <BoxView HeightRequest="1" Color="{StaticResource Ocean}" />
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                        <Border BackgroundColor="#002251" Stroke="#2C4870" StrokeThickness="1"
+                                StrokeShape="RoundRectangle 14" Padding="12,10">
+                            <HorizontalStackLayout Spacing="8" HorizontalOptions="Center">
+                                <Path Style="{StaticResource IconPath}" WidthRequest="15" HeightRequest="15"
+                                      Data="M4,6 L20,6 L20,20 L4,20 Z M4,10 L20,10 M8,3 L8,7 M16,3 L16,7" />
+                                <Label Text="{Binding AsesoriaSeleccionada.Fecha, StringFormat='{0:dd MMMM}'}"
+                                       FontSize="14" TextColor="{StaticResource Ice}" VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+                        </Border>
+                        <Border Grid.Column="1" BackgroundColor="#002251" Stroke="#2C4870" StrokeThickness="1"
+                                StrokeShape="RoundRectangle 14" Padding="12,10">
+                            <HorizontalStackLayout Spacing="8" HorizontalOptions="Center">
+                                <Path Style="{StaticResource IconPath}" WidthRequest="15" HeightRequest="15"
+                                      Data="M12,3 A9,9 0 1 0 12,21 A9,9 0 1 0 12,3 Z M12,7 L12,12 L15,14" />
+                                <Label Text="{Binding AsesoriaSeleccionada.Hora, StringFormat='{0}:00 hrs'}"
+                                       FontSize="14" TextColor="{StaticResource Ice}" VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+                        </Border>
                     </Grid>
 
-                    <Label Text="{Binding AsesoriaSeleccionada.Lugar}" FontSize="14" FontAttributes="Bold" HorizontalTextAlignment="Center" TextColor="{StaticResource TextPrimary}" />
+                    <HorizontalStackLayout Spacing="8" HorizontalOptions="Center">
+                        <Path Style="{StaticResource IconPath}" WidthRequest="15" HeightRequest="15"
+                              Data="M12,21 C12,21 5,14 5,9 A7,7 0 0 1 19,9 C19,14 12,21 12,21 Z M12,6.5 A2.5,2.5 0 1 0 12,11.5 A2.5,2.5 0 1 0 12,6.5 Z" />
+                        <Label Text="{Binding AsesoriaSeleccionada.Lugar}" FontSize="14" FontAttributes="Bold"
+                               TextColor="{StaticResource Ice}" VerticalOptions="Center" />
+                    </HorizontalStackLayout>
 
-                    <Label Text="{Binding AsesoriaSeleccionada.Descripcion}" FontSize="13" TextColor="{StaticResource TextSecondary}" HorizontalTextAlignment="Center" LineBreakMode="WordWrap" />
+                    <Label Text="{Binding AsesoriaSeleccionada.Descripcion}" FontSize="13"
+                           TextColor="{StaticResource Silver}" HorizontalTextAlignment="Center"
+                           LineBreakMode="WordWrap" LineHeight="1.3" />
+
+                   
+                    <Button Text="Cerrar" Command="{Binding CerrarModalCommand}"
+                            BackgroundColor="Transparent" BorderColor="{StaticResource Slate}"
+                            BorderWidth="1.2" TextColor="{StaticResource Ice}"
+                            FontAttributes="Bold" FontSize="14"
+                            HeightRequest="46" CornerRadius="16" />
                 </VerticalStackLayout>
             </Border>
         </Grid>
