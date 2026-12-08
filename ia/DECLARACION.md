@@ -2,6 +2,7 @@
 ## Si utilicé la ia en....
   - Creación del diseño de las vistas del cliente maui
   - Programación de los ViewModel para el cliente de maui
+  -  Servicios del cliente maui
   - Helpers y Converters del cliente de maui
   - Ruteo del AppShell del cliente de maui
   - Mappers de la api
@@ -13,5 +14,5 @@
 ## No utilicé la ia en....
   - No se utilizo la ia en las desiciones arquitectonicas de la api
   - En el diseño de la bd
-  - Servicios del cliente maui
+  
 
