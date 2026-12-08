@@ -12,7 +12,6 @@ namespace Asesorias.Maui.ViewModels
 {
     public class AsesoriasViewModel : BaseViewModel
     {
-        // ... (Tus propiedades y campos se quedan igual) ...
         private readonly AsesoriaService _asesoriaService;
         private readonly InscripcionesService _inscripcionService;
         private readonly CreateEditAsesoriaValidator _createAsesoriaValidator;
@@ -386,7 +385,6 @@ namespace Asesorias.Maui.ViewModels
                 IsMenuVisible = false;
                 Username = string.Empty;
 
-                // ESTO ES CLAVE: Borra el JwtToken y el RefreshToken
                 SecureStorage.Default.RemoveAll();
 
                 await Shell.Current.GoToAsync("//LoginPage");

@@ -16,7 +16,6 @@ namespace AsesoriasCore.Validators
 
             RuleFor(x => x.Fecha)
                 .NotNull().WithMessage("La Fecha no debe estar vacía.")
-                .Must(x => x >= DateOnly.FromDateTime(DateTime.Today)).WithMessage("La fecha debe ser hoy o en el futuro.")
                 .Must(x => x <= DateOnly.FromDateTime(DateTime.Today.AddMonths(6))).WithMessage("No puedes crear asesorías con más de 6 meses de anticipación.");
 
             RuleFor(x => x.Cupo)
@@ -32,8 +31,21 @@ namespace AsesoriasCore.Validators
 
             RuleFor(x => x.Hora)
                 .NotNull().WithMessage("Especifique la hora.")
-                .InclusiveBetween(0, 23).WithMessage("La hora debe estar en formato militar (entre 0 y 23).")
-                .GreaterThan(x=>DateTime.Now.Hour).WithMessage("La hora debe ser mayor que la actual");
+                .InclusiveBetween(0, 23).WithMessage("La hora debe estar en formato militar (entre 0 y 23).");
+            RuleFor(x => x)
+                .Must(CheckFechaHoraFutura)
+                .WithMessage("La fecha y hora seleccionadas ya pasaron. Debes elegir un horario en el futuro.")
+                .When(x => x.Fecha.HasValue && x.Hora.HasValue); 
+        }
+
+        private bool CheckFechaHoraFutura(T dto)
+        {
+            if (!dto.Fecha.HasValue || !dto.Hora.HasValue)
+                return true; 
+
+            var fechaHoraSeleccionada = dto.Fecha.Value.ToDateTime(new TimeOnly(dto.Hora.Value, 0));
+
+            return fechaHoraSeleccionada >= DateTime.Now;
         }
     }
 }
