@@ -104,7 +104,6 @@
                            FontSize="15" TextColor="{StaticResource Silver}" />
                 </VerticalStackLayout>
 
-               
                 <Border StrokeThickness="1" Stroke="#2C4870"
                         StrokeShape="RoundRectangle 28" Padding="22,28">
                     <Border.Background>
@@ -119,7 +118,6 @@
 
                     <VerticalStackLayout Spacing="18">
 
-                      
                         <VerticalStackLayout>
                             <Label Text="NOMBRE" Style="{StaticResource FieldLabel}" />
                             <Border Style="{StaticResource FieldBox}">
@@ -134,12 +132,10 @@
                             </Border>
                         </VerticalStackLayout>
 
-                      
                         <VerticalStackLayout>
                             <Label Text="MATRÍCULA" Style="{StaticResource FieldLabel}" />
                             <Border Style="{StaticResource FieldBox}">
                                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
-                                 
                                     <Path Style="{StaticResource FieldIcon}"
                                           Data="M3,5 L21,5 L21,19 L3,19 Z M7,10 A2,2 0 1 0 7,14 A2,2 0 1 0 7,10 Z M12,10 L18,10 M12,14 L16,14" />
                                     <Entry Grid.Column="1" Style="{StaticResource FieldEntry}"
@@ -150,7 +146,6 @@
                             </Border>
                         </VerticalStackLayout>
 
-                       
                         <VerticalStackLayout>
                             <Label Text="CONTRASEÑA" Style="{StaticResource FieldLabel}" />
                             <Border Style="{StaticResource FieldBox}">
@@ -169,7 +164,6 @@
                             <Label Text="CONFIRMAR CONTRASEÑA" Style="{StaticResource FieldLabel}" />
                             <Border Style="{StaticResource FieldBox}">
                                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
-                                 
                                     <Path Style="{StaticResource FieldIcon}"
                                           Data="M12,3 L20,6 L20,12 C20,16.5 16.5,20 12,21 C7.5,20 4,16.5 4,12 L4,6 Z M8.5,12 L11,14.5 L15.5,10" />
                                     <Entry Grid.Column="1" Style="{StaticResource FieldEntry}"
@@ -180,8 +174,20 @@
                             </Border>
                         </VerticalStackLayout>
 
-                      
-                        <Button Text="Registrarse"
+                        <!-- MENSAJE DE ERROR AGREGADO AQUÍ -->
+                        <Border IsVisible="{Binding HasError}"
+                                BackgroundColor="#3A1F2B"
+                                Stroke="#7A3B4A"
+                                StrokeThickness="1"
+                                StrokeShape="RoundRectangle 12"
+                                Padding="14,10">
+                            <Label Text="{Binding Error}"
+                                   TextColor="#F2B8C2"
+                                   FontSize="13"
+                                   HorizontalTextAlignment="Center" />
+                        </Border>
+
+                        <Button Text="Registrarse" IsEnabled="{Binding IsNotBusy}"
                                 Command="{Binding RegisterCommand}"
                                 TextColor="{StaticResource Navy}"
                                 BackgroundColor="{StaticResource Ice}"
@@ -199,11 +205,10 @@
                     </VerticalStackLayout>
                 </Border>
 
-      
                 <HorizontalStackLayout HorizontalOptions="Center" Spacing="4">
                     <Label Text="¿Ya tienes cuenta?" FontSize="14"
                            TextColor="{StaticResource Silver}" VerticalOptions="Center" />
-                    <Button Text="Inicia sesión"
+                    <Button Text="Inicia sesión" IsEnabled="{Binding IsNotBusy}"
                             BackgroundColor="Transparent"
                             TextColor="{StaticResource Ice}"
                             FontAttributes="Bold"

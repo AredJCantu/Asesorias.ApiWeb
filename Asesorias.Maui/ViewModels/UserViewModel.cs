@@ -1,5 +1,4 @@
-﻿
-using Asesorias.Maui.Helpers;
+﻿using Asesorias.Maui.Helpers;
 using Asesorias.Maui.Models;
 using Asesorias.Maui.Services;
 using AsesoriasCore.Common;
@@ -25,32 +24,26 @@ namespace Asesorias.Maui.ViewModels
             set
             {
                 SetProperty(ref _error, value);
-                OnPropertyChanged(nameof(HasError)); 
+                OnPropertyChanged(nameof(HasError));
             }
         }
 
-        // Agrega esta nueva propiedad
         public bool HasError => !string.IsNullOrEmpty(Error);
 
-        // Propiedades Login
-        private LoginDTO? _AlumnoLogin=new();
-
+        private LoginDTO? _AlumnoLogin = new();
         public LoginDTO? AlumnoLogin
         {
             get { return _AlumnoLogin; }
             set { SetProperty(ref _AlumnoLogin, value); }
         }
 
-        // Propiedades Registro
         private RegistroDTO? _newAlumno;
-
         public RegistroDTO? NewAlumno
         {
             get { return _newAlumno; }
             set { SetProperty(ref _newAlumno, value); }
         }
 
-        // Comandos
         public ICommand LoginCommand { get; }
         public ICommand RegisterCommand { get; }
         public ICommand GoToRegisterCommand { get; }
@@ -63,27 +56,37 @@ namespace Asesorias.Maui.ViewModels
             this.registerValidator = registerValidator;
             LoginCommand = new Command(async () => await Login());
             RegisterCommand = new Command(async () => await Register());
-            GoToRegisterCommand = new Command(async ()=> await GoToRegister());
+            GoToRegisterCommand = new Command(async () => await GoToRegister());
             GoToLoginCommand = new Command(async () => await GoToLogin());
-            CheckConnected();
 
+            // NOTA: Es mejor llamar a CheckConnected desde el OnAppearing de la vista, 
+            // no desde el constructor, para evitar crasheos al inicio.
         }
-        private async void CheckConnected()
+
+        public async Task CheckConnected()
         {
-            var connectado = await SecureStorage.Default.GetAsync("JwtToken");
-
-            if (connectado is not null)
+            try
             {
-                await Task.Delay(1000);
-                await Shell.Current.GoToAsync("//main");
-
+                var connectado = await SecureStorage.Default.GetAsync("JwtToken");
+                if (connectado is not null)
+                {
+                    await Task.Delay(500); // Bajar el delay
+                    await Shell.Current.GoToAsync("//main");
+                }
+            }
+            catch (Exception ex)
+            {
+                // Si falla, silenciosamente lo dejamos en el login
+                System.Diagnostics.Debug.WriteLine($"Error en CheckConnected: {ex.Message}");
             }
         }
+
         async Task GoToRegister()
         {
             NewAlumno = new();
             await Shell.Current.GoToAsync("register");
         }
+
         async Task GoToLogin()
         {
             AlumnoLogin = new();
@@ -92,6 +95,7 @@ namespace Asesorias.Maui.ViewModels
 
         private async Task Login()
         {
+            if (IsBusy) return; // Evita doble clic
 
             try
             {
@@ -102,10 +106,7 @@ namespace Asesorias.Maui.ViewModels
                     if (validation.IsValid)
                     {
                         IsBusy = true;
-                        
-
                         var result = await _userService.Login(AlumnoLogin);
-                        IsBusy = false;
 
                         if (result)
                         {
@@ -117,16 +118,31 @@ namespace Asesorias.Maui.ViewModels
                             Error = string.Join("\n", validation.Errors);
                         }
                     }
+                    else
+                    {
+                        Error = string.Join("\n", validation.Errors.Select(e => e.ErrorMessage));
+                    }
                 }
             }
             catch (ApiValidationException ex)
             {
                 Error = string.Join("\n", ex.Errores);
             }
+            catch (Exception ex) // <-- Catch general para no cerrar la app
+            {
+                Error = $"Error inesperado: {ex.Message}";
+                await Shell.Current.DisplayAlertAsync("Error", Error, "Ok");
+            }
+            finally
+            {
+                IsBusy = false;
+            }
         }
 
         private async Task Register()
         {
+            if (IsBusy) return; // Evita doble clic
+
             try
             {
                 if (NewAlumno != null)
@@ -134,28 +150,40 @@ namespace Asesorias.Maui.ViewModels
                     Error = string.Empty;
                     var validation = registerValidator.Validate(NewAlumno);
 
-                    IsBusy = true;
-                    
-                    var success = await _userService.Register(NewAlumno);
-                    IsBusy = false;
-
-                    if (success!=null)
+                    if (validation.IsValid)
                     {
-                        await Shell.Current.DisplayAlertAsync("Éxito", "Usuario registrado correctamente. Ya puedes iniciar sesión.", "Ok");
-                        await Shell.Current.GoToAsync(".."); // Regresa al Login
+                        IsBusy = true;
+                        var success = await _userService.Register(NewAlumno);
+
+                        if (success != null)
+                        {
+                            await Shell.Current.DisplayAlertAsync("Éxito", "Usuario registrado correctamente. Ya puedes iniciar sesión.", "Ok");
+                            await Shell.Current.GoToAsync("..");
+                        }
+                        else
+                        {
+                            Error = string.Join("\n", validation.Errors.Select(e => e.ErrorMessage));
+                        }
                     }
                     else
                     {
-                        Error = string.Join("\n",validation.Errors);
+                        Error = string.Join("\n", validation.Errors.Select(e => e.ErrorMessage));
                     }
                 }
-
             }
-            catch(ApiValidationException ex)
+            catch (ApiValidationException ex)
             {
-                Error = string.Join("\n",ex.Message);
+                Error = string.Join("\n", ex.Errores);
             }
-            
+            catch (Exception ex) // <-- Catch general para no cerrar la app
+            {
+                Error = $"Error inesperado: {ex.Message}";
+                await Shell.Current.DisplayAlertAsync("Error", Error, "Ok");
+            }
+            finally
+            {
+                IsBusy = false;
+            }
         }
     }
 }

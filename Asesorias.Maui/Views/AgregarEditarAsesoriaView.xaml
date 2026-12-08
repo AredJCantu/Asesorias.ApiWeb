@@ -192,7 +192,7 @@
 
                   
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="12" Margin="0,6,0,20">
-                        <Button Text="Publicar" Command="{Binding PublicarCommand}"
+                        <Button Text="Publicar" Command="{Binding PublicarCommand}" IsEnabled="{Binding IsNotBusy}"
                                 BackgroundColor="{StaticResource Ice}"
                                 TextColor="{StaticResource Navy}"
                                 FontAttributes="Bold" FontSize="15"
@@ -201,7 +201,7 @@
                                 <Shadow Brush="#000000" Offset="0,8" Radius="18" Opacity="0.35" />
                             </Button.Shadow>
                         </Button>
-                        <Button Grid.Column="1" Text="Cancelar" Command="{Binding CancelarCommand}"
+                        <Button Grid.Column="1" Text="Cancelar" Command="{Binding CancelarCommand}" IsEnabled="{Binding IsNotBusy}"
                                 BackgroundColor="Transparent"
                                 BorderColor="{StaticResource StRechazado}" BorderWidth="1.2"
                                 TextColor="{StaticResource StRechazado}"

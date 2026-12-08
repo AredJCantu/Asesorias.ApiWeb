@@ -172,8 +172,8 @@
                                    HorizontalTextAlignment="Center" />
                         </Border>
 
-                      
-                        <Button Text="Iniciar Sesión"
+
+                        <Button Text="Iniciar Sesión" IsEnabled="{Binding IsNotBusy}"
                                 Command="{Binding LoginCommand}"
                                 TextColor="{StaticResource Navy}"
                                 BackgroundColor="{StaticResource Ice}"
@@ -195,7 +195,7 @@
                 <HorizontalStackLayout HorizontalOptions="Center" Spacing="4">
                     <Label Text="¿No tienes cuenta?" FontSize="14"
                            TextColor="{StaticResource Silver}" VerticalOptions="Center" />
-                    <Button Text="Regístrate aquí"
+                    <Button Text="Regístrate aquí" IsEnabled="{Binding IsNotBusy}"
                             BackgroundColor="Transparent"
                             TextColor="{StaticResource Ice}"
                             FontAttributes="Bold"

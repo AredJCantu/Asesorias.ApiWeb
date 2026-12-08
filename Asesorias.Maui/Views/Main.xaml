@@ -224,7 +224,7 @@
                                                      BackgroundColor="{StaticResource Ocean}"
                                                      HeightRequest="5" />
                                     </VerticalStackLayout>
-                                    <Button Grid.Column="1" Style="{StaticResource InscribirButton}"
+                                    <Button Grid.Column="1" Style="{StaticResource InscribirButton}" IsEnabled="{Binding IsNotBusy}"
                                             Command="{Binding BindingContext.AbrirModalCommand, Source={x:Reference MainPage}}"
                                             CommandParameter="{Binding .}" />
                                 </Grid>
@@ -367,7 +367,7 @@
                                      BackgroundColor="{StaticResource Ocean}" HeightRequest="6" />
                     </VerticalStackLayout>
 
-                    <Button Text="Inscribirse" Command="{Binding InscribirseCommand}"
+                    <Button Text="Inscribirse" Command="{Binding InscribirseCommand}" IsEnabled="{Binding IsNotBusy}"
                             BackgroundColor="{StaticResource Ice}" TextColor="{StaticResource Navy}"
                             FontAttributes="Bold" FontSize="15"
                             HeightRequest="50" CornerRadius="16" Margin="0,8,0,0" />
