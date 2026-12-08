@@ -46,10 +46,9 @@ public class AsesoriaRepository : GenericRepository<Asesoria>
         {
             query = query.Where(a => a.Fecha == fecha.Value);
         }
-
         return await query
-            .OrderBy(a => a.Fecha)
-            .ThenBy(a => a.Hora)
+            .OrderByDescending(a => a.Fecha)
+            .OrderBy(a => a.Hora)
             .ToListAsync();
     }
 

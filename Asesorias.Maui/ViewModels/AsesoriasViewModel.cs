@@ -236,14 +236,16 @@ namespace Asesorias.Maui.ViewModels
                 {
                     await Shell.Current.DisplayAlertAsync("Éxito", "Solicitud enviada. Estado: Pendiente", "Ok");
                     IsModalVisible = false;
+
+                    IsBusy = false; 
                     await LoadData();
                 }
             }
             catch (Exception ex)
             {
                 await Shell.Current.DisplayAlertAsync("No se pudo inscribir", ex.Message, "Ok");
+                IsBusy = false;
             }
-            finally { IsBusy = false; }
         }
 
         private async Task CancelarInscripcion(InscripcionDTO inscripcion)
@@ -275,6 +277,8 @@ namespace Asesorias.Maui.ViewModels
                 if (aceptar) await _inscripcionService.AceptarAsync(alumno.Id);
                 else await _inscripcionService.RechazarAscyn(alumno.Id);
 
+                IsBusy = false;
+
                 await LoadMisAsesorias();
                 var actualizada = MisAsesorias.FirstOrDefault(a => a.Id == AsesoriaSeleccionada.Id);
                 if (actualizada != null) AsesoriaSeleccionada = actualizada;
@@ -282,8 +286,8 @@ namespace Asesorias.Maui.ViewModels
             catch (Exception ex)
             {
                 await Shell.Current.DisplayAlertAsync("Error al gestionar solicitud", ex.Message, "Ok");
+                IsBusy = false;
             }
-            finally { IsBusy = false; }
         }
 
         private async Task EliminarAsesoriaTutor(DetallesAsesoriaTutorDTO asesoria)
@@ -296,6 +300,9 @@ namespace Asesorias.Maui.ViewModels
                 {
                     IsBusy = true;
                     await _asesoriaService.CancelarAsync(asesoria.Id);
+
+                    IsBusy = false;
+
                     await LoadMisAsesorias();
                     IsModalVisible = false;
                 }
@@ -303,8 +310,8 @@ namespace Asesorias.Maui.ViewModels
             catch (Exception ex)
             {
                 await Shell.Current.DisplayAlertAsync("Error al cancelar asesoría", ex.Message, "Ok");
+                IsBusy = false; 
             }
-            finally { IsBusy = false; }
         }
 
         private async Task IrAgregarEditar(DetallesAsesoriaTutorDTO? asesoria)
@@ -360,6 +367,9 @@ namespace Asesorias.Maui.ViewModels
                         else
                             await _asesoriaService.PostAsync(CreateAsesoria);
 
+                        
+                        IsBusy = false;
+
                         await Shell.Current.GoToAsync("..");
                     }
                     else
@@ -371,11 +381,11 @@ namespace Asesorias.Maui.ViewModels
             catch (Exception ex)
             {
                 await Shell.Current.DisplayAlertAsync("Error al guardar", ex.Message, "Ok");
+                IsBusy = false;
             }
-            finally { IsBusy = false; }
         }
 
-        
+
         private async Task Logout()
         {
             if (IsBusy) return;

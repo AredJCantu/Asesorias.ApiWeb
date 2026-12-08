@@ -77,7 +77,7 @@ namespace Asesorias.Maui.Services
 
         public async Task<List<AsesoriaDTO>> GetAllAsync(string? materia = null, DateOnly? fecha = null) {
             try
-            {// Construimos la URL con los filtros opcionales
+            {
                 var url = "api/asesorias";
                 var queryParams = new List<string>();
                 if (!string.IsNullOrEmpty(materia)) queryParams.Add($"materia={materia}");
@@ -108,7 +108,6 @@ namespace Asesorias.Maui.Services
 
 
 
-        // 2. Agrega el nuevo método GetOfrecidasAsync
         public async Task<List<DetallesAsesoriaTutorDTO>> GetOfrecidasAsync()
         {
             try
