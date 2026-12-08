@@ -1,4 +1,4 @@
-**我说：**
+**I Said：**
 
 Eres experto en programacion en c# usando el patron MVVM con la tecnologia de .net maui XAML.
 Se te proporcionaran las vistas, el contexto de la aplicación y tu te encargarás de la programación.
@@ -13,7 +13,7 @@ Sigue las siguientes reglas:
 
 ---
 
-**DeepSeek说：**
+**DeepSeek said：**
 
 ¡Listo! 🙌 Entendido, quedo atento.
 
@@ -37,7 +37,7 @@ Con eso empiezo. 🚀
 
 ---
 
-**我说：**
+**I Said：**
 
 ===== CONTEXTO =====
 3. Necesidades expresadas por la clienta
@@ -477,7 +477,7 @@ namespace BloodPressure.Maui.ViewModels
 
 ---
 
-**DeepSeek说：**
+**DeepSeek said：**
 
 ¡Perfecto! Entendido, avanzamos por partes. Antes de escribir el código del `UserViewModel` y la inyección de dependencias, tengo algunas dudas para no asumir nada y respetar la regla de no hacer cambios sin tu aprobación:
 
@@ -493,7 +493,7 @@ Dime qué opinas de estos 4 puntos y, en cuanto me des luz verde, te mando el c�
 
 ---
 
-**我说：**
+**I Said：**
 
 1. Si, tienes autorizacion de cambiar las view y agregar los binding y los commands.
 2. No, crea la clase user con sus respectivos campos
@@ -502,7 +502,7 @@ Dime qué opinas de estos 4 puntos y, en cuanto me des luz verde, te mando el c�
 
 ---
 
-**DeepSeek说：**
+**DeepSeek said：**
 
 ¡Excelente! Todo claro. Procedo a armar la lógica de Login y SignIn siguiendo estrictamente tu estructura, usando inyección de dependencias y datos simulados (mock). 🛠️
 
@@ -818,7 +818,7 @@ public partial class AppShell : Shell
 
 ---
 
-**我说：**
+**I Said：**
 
 El ejemplo que te di de inyeccion tiene el siguiente codigo en el appshell:
 //------------------------------------------------------------------------------
@@ -894,7 +894,7 @@ Y marca un varios errores (imagen 1). ¿Qué pasó?
 
 ---
 
-**DeepSeek说：**
+**DeepSeek said：**
 
 ¡Tranquilo! No pasa nada, son errores normales al adaptar el código porque el proyecto base tiene cosas diferentes al ejemplo. Vamos a solucionarlo paso a paso. 🛠️
 
@@ -963,7 +963,7 @@ Estos errores salen porque la plantilla inicial de MAUI trae una vista llamada `
 
 ---
 
-**我说：**
+**I Said：**
 
 Aqui esta el ejemplo del app.xaml.cs de inyeccion de dependencias:
 using Microsoft.Extensions.DependencyInjection;
@@ -992,7 +992,7 @@ Ya actualice el appShell
 
 ---
 
-**DeepSeek说：**
+**DeepSeek said：**
 
 ¡Perfecto! Qué buena referencia. Así queda mucho más limpio y siguiendo estrictamente el patrón de Inyección de Dependencias (DI). 🙌
 
@@ -1035,13 +1035,13 @@ Avísame cómo te fue o si te marca algún otro detalle. ¿Pasamos a la siguient
 
 ---
 
-**我说：**
+**I Said：**
 
 Hay una excepcion
 
 ---
 
-**DeepSeek说：**
+**DeepSeek said：**
 
 ¡Tranquilo! Este error es de lo más común cuando empezamos con Inyección de Dependencias en MAUI.
 
@@ -1121,11 +1121,11 @@ Haz esos ajustes, dale "Recompilar solución" (para limpiar la caché) y corre l
 
 ---
 
-**我说：**
+**I Said：**
 
 ---
 
-**DeepSeek说：**
+**DeepSeek said：**
 
 ¡Ese error es mi culpa! 😅 No te preocupes, es fácil de arreglar.
 
@@ -1173,7 +1173,7 @@ Dale "Recompilar" y corre de nuevo. ¡Dime si ya te deja ver el Login! 🚀
 
 ---
 
-**我说：**
+**I Said：**
 
 Funciona, ahora vamos con la segunda parte:
 ====Peticion=====
@@ -1833,7 +1833,7 @@ namespace AsesoriasCore.DTOs
 
 ---
 
-**DeepSeek说：**
+**DeepSeek said：**
 
 ¡Va quedando excelente! 🔥 Entendido perfectamente. Para hacer esto estrictamente con MVVM e Inyección de Dependencias, hay un detalle importante: **el XAML que me pasaste tiene eventos en el code-behind** (como `Tapped="OnCardTapped"`). Para que funcione puro MVVM, los voy a cambiar por `Command="{Binding ...}"`.
 
@@ -2224,13 +2224,13 @@ En el `CollectionView` usé un `StringFormat` pero para la lógica de >=5 / <=3 
 
 ---
 
-**我说：**
+**I Said：**
 
 Dame el converter y la carpeta donde debe ir
 
 ---
 
-**DeepSeek说：**
+**DeepSeek said：**
 
 ¡Listo! Aquí tienes el Converter.
 
@@ -2313,13 +2313,13 @@ xmlns:converters="clr-namespace:Asesorias.Maui.Converters"
 
 ---
 
-**我说：**
+**I Said：**
 
 Al momento de iniciar sesión, regresa una excepcion
 
 ---
 
-**DeepSeek说：**
+**DeepSeek said：**
 
 ¡Tranquilo, es un error clásico de navegación en MAUI! 🛠️
 
@@ -2397,11 +2397,11 @@ Haz estos cambios, recompila y prueba el Login. ¡Dime si ya te manda al Main si
 
 ---
 
-**我说：**
+**I Said：**
 
 ---
 
-**DeepSeek说：**
+**DeepSeek said：**
 
 ¡Ups! Ese error es un clásico `NullReferenceException`. 🚨
 
@@ -2441,13 +2441,13 @@ Haz ese ajuste, recompila y prueba de nuevo. ¡Dime si ya te deja ver el Main co
 
 ---
 
-**我说：**
+**I Said：**
 
 Al momento de aplicar los filtros de fecha, materia lanza la excepcion
 
 ---
 
-**DeepSeek说：**
+**DeepSeek said：**
 
 ¡Ah, ese es un detalle muy fino de MAUI! 🕵️‍♂️
 
@@ -2493,7 +2493,7 @@ Haz el cambio, recompila y prueba los filtros. ¡Cuéntame si ya te deja jugar c
 
 ---
 
-**我说：**
+**I Said：**
 
 1-Cuando presiono LogOut lanza la excepcion de la imagen 1.
 Hay varios bugs de vista (No se ve el boton de inscribirme, no se ven que opcion esta seleccionada en el selectedBox de los filtros, y los datos de la asesoria tampoco se ve el boton de inscribirse ni la descripcion al momento de presionar una asesoria "DetallesView" modal)
@@ -2501,7 +2501,7 @@ Tambien elimina el menú por default de las vistas que se encuentra arriba del t
 
 ---
 
-**DeepSeek说：**
+**DeepSeek said：**
 
 ¡Tranquilo! Vamos a resolver todos esos detalles de un tirón. 🛠️
 
@@ -2648,14 +2648,14 @@ Haz estos cambios, guárdalos y prueba de nuevo. ¡Los filtros deberían mostrar
 
 ---
 
-**我说：**
+**I Said：**
 
 Hay errores de las vistas, mira las imagenes.
 Dame todo el mainView. Aqui tienes lo que yo tengo:
 
 ---
 
-**DeepSeek说：**
+**DeepSeek said：**
 
 ¡Ya vi los errores en las imágenes! 🕵️‍♂️ Tienes toda la razón, hay varios detalles de estructura en el XAML que están rompiendo el diseño:
 
@@ -2901,13 +2901,13 @@ Con estos cambios, las tarjetas de asesorías se verán perfectas, los botones e
 
 ---
 
-**我说：**
+**I Said：**
 
 Se sigue viendo raro la vista de detalles, arreglala.
 
 ---
 
-**DeepSeek说：**
+**DeepSeek said：**
 
 ¡Tienes toda la razón y te pido una disculpa! 🙇‍♂️ El culpable de que el modal se vea así de estirado es el **`ScrollView`** que te sugerí poner.
 
@@ -2959,7 +2959,7 @@ Con este ajuste, el cuadro blanco se encogerá y se verá como una tarjeta flota
 
 ---
 
-**我说：**
+**I Said：**
 
 ====Peticion=====
 Ahora vamos con el funcionamiento de la vista de Mis asesorias
@@ -3349,7 +3349,7 @@ Ahora vamos con el funcionamiento de la vista de Mis asesorias
 
 ---
 
-**DeepSeek说：**
+**DeepSeek said：**
 
 ¡Perfecto! Entendido, vamos a darle vida a la vista de **Mis Asesorías**. 🚀
 
@@ -3398,7 +3398,7 @@ Quedo atento a tu confirmación. 🤝
 
 ---
 
-**我说：**
+**I Said：**
 
 1-Si, cambialo para usar MVVM con commands y CollectionView
 2-Sip, se debe guardar el usuario en memoria
@@ -3407,7 +3407,7 @@ Quedo atento a tu confirmación. 🤝
 
 ---
 
-**DeepSeek说：**
+**DeepSeek said：**
 
 ¡Aprobado y entendido! Totalmente de acuerdo con usar una propiedad en el ViewModel para el objeto seleccionado y pasarlo usando los diccionarios de Shell. Vamos a armar todo el bloque de **Mis Asesorías** y **Agregar/Editar**. 🚀
 
@@ -4156,13 +4156,13 @@ Routing.RegisterRoute("agregareditar", typeof(AgregarEditarAsesoriaView)); // <-
 
 ---
 
-**我说：**
+**I Said：**
 
 No tengo ese converter
 
 ---
 
-**DeepSeek说：**
+**DeepSeek said：**
 
 ¡Sin problema! Es un Converter súper sencillo pero muy útil. Te permite comparar un texto (como el `EstadoInscripcion`) con un parámetro (como `"Pendiente"`) directamente desde el XAML.
 
@@ -4213,13 +4213,13 @@ Con esto, los botones de "Aceptar/Rechazar", el estado "Aceptado" y "Rechazado" 
 
 ---
 
-**我说：**
+**I Said：**
 
 Al momento de cickear en "mis asesorias", me regresa la imagen 1
 
 ---
 
-**DeepSeek说：**
+**DeepSeek said：**
 
 ¡Ya vi lo que pasó! 🕵️‍♂️ Tienes toda la razón, esa vista se ve horrible y vacía.
 
@@ -4325,13 +4325,13 @@ Con estos ajustes, el modal debería encogerse y mostrarte los datos correctos. 
 
 ---
 
-**我说：**
+**I Said：**
 
 El problema es que se muestra el modal al inicio, cuando deberia estar escondido por default
 
 ---
 
-**DeepSeek说：**
+**DeepSeek said：**
 
 ¡Ah, ya vi lo que está pasando! 🕵️‍♂️ Tienes toda la razón. Hay dos detalles aquí:
 
@@ -4446,7 +4446,7 @@ Con esto, el modal se mantendrá totalmente oculto al entrar a la vista, y cuand
 
 ---
 
-**我说：**
+**I Said：**
 
 Ahora vamos a guardar una asesoria, agrega la lógica en IAsesoriaServices:
    public async Task<bool> GuardarAsesoriaAsync(CreateEditAsesoriaDTO dto)
@@ -4458,7 +4458,7 @@ Ahora vamos a guardar una asesoria, agrega la lógica en IAsesoriaServices:
 
 ---
 
-**DeepSeek说：**
+**DeepSeek said：**
 
 ¡Perfecto! Vamos a implementar esa lógica. 🛠️
 
@@ -4526,7 +4526,7 @@ En la creación estoy poniendo `Tutor = "Alumno de Prueba"` porque el `CreateEdi
 
 ---
 
-**我说：**
+**I Said：**
 
 Elimina el delay de la navegación del menu inferior, y Ahora vamos con la lógica de la vista "Mi agenda"
 Manten la lógica de los menús(inferior y superior), y modifica el viewmodel de AsesoriasViewModel para que contenga la lógica de la inscripciones a una asesoria(Inscribirse o cancelar inscripcion si el estado es (Aceptado/Pendiente))
@@ -4771,7 +4771,7 @@ La lista de MiAgenda muestra las asesorias a las que ha aplicado el usuario, ord
 
 ---
 
-**DeepSeek说：**
+**DeepSeek said：**
 
 ¡Entendido! Vamos a quitar ese delay de navegación y a implementar la vista de **Mi Agenda** y la lógica de cancelar inscripciones. 🚀
 
@@ -5093,7 +5093,7 @@ public partial class AgendaView : ContentPage
 
 ---
 
-**我说：**
+**I Said：**
 
 Hice varios cambios en el proyecto, ya estan conectadas a la API, los services estan bien. Ahora me encuentro juntando los ViewModel de "AsesoriasViewModel" y "MisAsesoriasViewModel" para tener un solo ViewModel, ya que todo es asesoria.
 Primero te paso el service y Los métodos de la API y tu te encargas de juntar los ViewModel y adaptarlos a los métodos del service, Sigue la misma lógica de programacion que el "AsesoriasViewModel", Tambien ten en cuenta que ya avancé con la union de los 2 viewModel por si vez que hay propiedades repetidas o métodos/campos etc., igual si tienes dudas preguntame a mi y yo te digo que hacer.
@@ -5880,7 +5880,7 @@ public class InscripcionController : ControllerBase
 
 ---
 
-**DeepSeek说：**
+**DeepSeek said：**
 
 ¡Excelente! Conectar con la API real es un gran paso. 🚀
 
@@ -5924,7 +5924,7 @@ Quedo atento. 🤝
 
 ---
 
-**我说：**
+**I Said：**
 
 1-Sip, crea el método para traer mis asesorias ofrecidas siguiendo la misma lógica que los demas métodos del services.
 2-El id es de la solicitud creada
@@ -6503,7 +6503,7 @@ namespace Asesorias.Maui.ViewModels
 
 ---
 
-**DeepSeek说：**
+**DeepSeek said：**
 
 ¡Entendido! Vamos a fusionar ambos ViewModels. Primero, analicé tu código y **tengo 3 dudas clave** para no romper nada antes de mandarte el código final.
 
@@ -6591,7 +6591,7 @@ Dime qué opinas de mis 3 dudas y, con tus respuestas, te paso el archivo **`Ase
 
 ---
 
-**我说：**
+**I Said：**
 
 1-Me parece bien
 2-Agregale el api/
@@ -6599,7 +6599,7 @@ Dime qué opinas de mis 3 dudas y, con tus respuestas, te paso el archivo **`Ase
 
 ---
 
-**DeepSeek说：**
+**DeepSeek said：**
 
 ¡Perfecto! Entendido. Vamos a crear el **`AsesoriasViewModel` unificado**. 🚀
 
@@ -7060,7 +7060,7 @@ Con esto, la lógica ya está completa. Cuando quieras, pasamos a ajustar los XA
 
 ---
 
-**我说：**
+**I Said：**
 
 Ahora vamos con los binding, rutas, etc. de las vistas, aqui tienes mis vistas actuales:
 using Asesorias.Maui.Views;
@@ -7106,7 +7106,7 @@ namespace Asesorias.Maui
 
 ---
 
-**DeepSeek说：**
+**DeepSeek said：**
 
 ¡Perfecto! Vamos a conectar todas las vistas con el nuevo **`AsesoriasViewModel` unificado**. 🚀
 
@@ -7567,7 +7567,7 @@ Con estos cambios, todo el flujo estará conectado al ViewModel unificado, manej
 
 ---
 
-**我说：**
+**I Said：**
 
 Aqui tienes las vistas para que pongas los binding y lo siguiente:
 1-Cambia el titulo del main.xaml de "Bienvenido Alumno!" a "Bienvenido {nombre de usuario}!".
@@ -8178,7 +8178,7 @@ Aqui tienes las vistas para que pongas los binding y lo siguiente:
 
 ---
 
-**DeepSeek说：**
+**DeepSeek said：**
 
 ¡Vamos a dejar esos bindings perfectos! 🚀
 
@@ -8328,13 +8328,13 @@ public partial class Main : ContentPage // (cambia 'Main' por el nombre de cada 
 
 ---
 
-**我说：**
+**I Said：**
 
 Cuando Agrego una fecha y selecciono una hora, los manda como null, no se mandan
 
 ---
 
-**DeepSeek说：**
+**DeepSeek said：**
 
 ¡Buen ojo! Esto es un clásico problema de tipos en MAUI. 🕵️‍♂️
 
@@ -8471,13 +8471,13 @@ Con estos dos Converters aplicados, cuando selecciones la fecha y la hora, el Vi
 
 ---
 
-**我说：**
+**I Said：**
 
 Al momento de probar el inicio de sesion automatico (Cerrando la app y volviendola a abrir), me sacaba automaticamente y despues me regresaba esta excepcion.
 
 ---
 
-**DeepSeek说：**
+**DeepSeek said：**
 
 ¡Ya vi el problema en la imagen! 🕵️‍♂️ No es un error de sesión ni de tokens, es un clásico **error de tipeo en las rutas de navegación de MAUI**.
 
@@ -8518,7 +8518,7 @@ Haz ese pequeño cambio de `//Main` a `//main` y verás que el auto-login funcio
 
 ---
 
-**我说：**
+**I Said：**
 
 Hay un error en asesoriasViewModel.
 Cuando quiero ver los detalles de una asesoria (Abir modal) en Main.xaml, no se trae la descripcion, la manda null cuando se deberia mostrar la descripcion.
@@ -8526,7 +8526,7 @@ Utiliza el endpoint del controller asesoriasController para traerte la asesoria.
 
 ---
 
-**DeepSeek说：**
+**DeepSeek said：**
 
 ¡Buen ojo! 🕵️‍♂️
 
@@ -8644,13 +8644,13 @@ Con esto, al dar clic en la tarjeta desde el `MainView`, la app hará una petici
 
 ---
 
-**我说：**
+**I Said：**
 
 Pasa lo mismo en el modal miagenda.xaml, al momento de ver los detalles de una inscripcion mia, se deberian de ver los mismos detalles que en el modal de main.xaml, y aqui se ve la descripcion como "descripcion no disponible", utiliza la API para poder traerte los datos necesarios
 
 ---
 
-**DeepSeek说：**
+**DeepSeek said：**
 
 ¡Tienes toda la razón! 🕵️‍♂️ Al igual que en el `MainView`, el `InscripcionDTO` de la Agenda solo trae los datos básicos. Para mostrar la descripción y el lugar, debemos usar exactamente el mismo truco: llamar a la API con el `GetByIdAsync`.
 
@@ -8755,13 +8755,13 @@ Si tu backend ya devuelve el ID de la asesoría en esa propiedad, entonces todo 
 
 ---
 
-**我说：**
+**I Said：**
 
 Mejor agrega un endpoint en inscripciones DTO para traerte los datos necesarios
 
 ---
 
-**DeepSeek说：**
+**DeepSeek said：**
 
 ¡Me parece la decisión más limpia y correcta! 🌟 De esta forma no forzamos el ID de la asesoría en el DTO de inscripción y el backend se encarga de unir la información.
 
@@ -8904,13 +8904,13 @@ Con esto, el flujo queda perfecto: la Agenda pide los detalles de la **solicitud
 
 ---
 
-**我说：**
+**I Said：**
 
 Dame el metodo para el service de la API, aqui tienes el service actual:
 
 ---
 
-**DeepSeek说：**
+**DeepSeek said：**
 
 ¡Claro que sí! Aquí tienes el método que falta en tu `InscripcionService` del backend.
 
@@ -8968,13 +8968,13 @@ Con esto, el flujo queda completo:
 
 ---
 
-**我说：**
+**I Said：**
 
 Genera el mapper para la inscripcion
 
 ---
 
-**DeepSeek说：**
+**DeepSeek said：**
 
 ¡Perfecto! Siguiendo la misma estructura de tu proyecto, aquí tienes el método de extensión para el mapper.
 
@@ -9048,7 +9048,7 @@ Con esto, el backend queda súper limpio, reutilizable y el modal de `AgendaView
 
 ---
 
-**我说：**
+**I Said：**
 
 Tengo un servicio que no es servicio, deberia ser validator, transforma el servicio "HorarioService" a un validator.
 Aqui esta el horario service:
@@ -9111,7 +9111,7 @@ Si tienes dudas, dime
 
 ---
 
-**DeepSeek说：**
+**DeepSeek said：**
 
 Entiendo perfectamente el cambio. Tienes toda la razón, la lógica de "verificar si hay empalme de horarios" es puramente una **regla de validación**, no un servicio de negocio.
 
@@ -9131,7 +9131,7 @@ Dime cómo prefieres resolver estos 3 puntos y te entrego el `HorarioValidator` 
 
 ---
 
-**我说：**
+**I Said：**
 
 1-Crea el DTO
 2-Utiliza la misma estructura, regresa un ValidatioResult
@@ -9139,7 +9139,7 @@ Dime cómo prefieres resolver estos 3 puntos y te entrego el `HorarioValidator` 
 
 ---
 
-**DeepSeek说：**
+**DeepSeek said：**
 
 ¡Perfecto! Entendido. Vamos a transformarlo usando `AbstractValidator` y `MustAsync` (que es la forma correcta en FluentValidation para validaciones que consultan la base de datos de forma asíncrona).
 
@@ -9250,13 +9250,13 @@ No olvides registrar el nuevo validador en tu inyector de dependencias de la API
 
 ---
 
-**我说：**
+**I Said：**
 
 El asesorias service tambien usaba el Horario service, pero ahora que lo hicimos validator asi quedo, analizalo:
 
 ---
 
-**DeepSeek说：**
+**DeepSeek said：**
 
 ¡Buenísimo! El código está muy bien estructurado y la inyección de dependencias del `HorarioValidator` quedó perfecta.
 
@@ -9330,7 +9330,7 @@ Con esos dos ajustes de `ValidateAsync` y el `.ToList()`, tu backend quedará bl
 
 ---
 
-**我说：**
+**I Said：**
 
 Hay varios bugs:
 1-Cuando voy a Mis asesorias.xaml y selecciono una asesoria, si la trae perfectamente, pero despues de seleccionar una asesoria para ver sus detalles en MisAsesorias.xaml, se buguea y cualquier otra asesoria que seleccione para ver los detalles en Main.xaml, me muestra los mismos detalles de la misma asesoria previamente seleccionada en MisAsesorias.xaml
@@ -9340,7 +9340,7 @@ Hay varios bugs:
 
 ---
 
-**DeepSeek说：**
+**DeepSeek said：**
 
 ¡Buenas observaciones! 🕵️‍♂️ Todos esos bugs son causados por el **ciclo de vida del ViewModel** y el manejo del estado de la UI.
 
@@ -9465,13 +9465,13 @@ Con estos cambios, la navegación será fluida, el modal no se quedará "pegado"
 
 ---
 
-**我说：**
+**I Said：**
 
 Ahora nada carga, cuando cambio de vista a miagenda.xaml o misasesorias.xaml no carga nada, ni cuando selecciono una asesoria en main.xaml, la API si esta corriendo
 
 ---
 
-**DeepSeek说：**
+**DeepSeek said：**
 
 ¡Claro! Este comportamiento de "nada carga" es porque **el hilo de la UI se está rompiendo o el estado `IsBusy` se quedó atascado en `true`** por un error silencioso.
 
@@ -9662,7 +9662,7 @@ Con estos cambios:
 
 ---
 
-**我说：**
+**I Said：**
 
 Al momento de probarla y hacer errores intencionales, me saca de la aplicacion y no me muestra ningun feedback. aqui esta mi ViewModel, tambien agrega el isBusy para todos los botones:
 using System;
@@ -9708,7 +9708,7 @@ namespace Asesorias.Maui.ViewModels
 
 ---
 
-**DeepSeek说：**
+**DeepSeek said：**
 
 El problema de que la aplicación se cierre sin mostrar ningún mensaje (feedback) al haber errores se debe a **excepciones no controladas en métodos `async void`**.
 
@@ -10324,7 +10324,7 @@ Esto, junto con los `try-catch` y el `if (IsBusy) return;` en el ViewModel, evit
 
 ---
 
-**我说：**
+**I Said：**
 
 Mejora los validators del cliente, por ejemplo. no dejes que un usuario cree una asesoria con 600000 cupos, etc.
 using AsesoriasCore.DTOs;
@@ -10433,7 +10433,7 @@ namespace AsesoriasCore.Validators
 
 ---
 
-**DeepSeek说：**
+**DeepSeek said：**
 
 Tienes toda la razón. Un usuario podría ingresar un cupo de 600,000 y eso rompería la lógica de negocio (y la base de datos). Además, encontré un **pequeño bug** en tu validación de la hora actual: el `Regex` que tienes no valida correctamente números del 0 al 9 (por ejemplo, la hora `5` fallaría porque busca `05`).
 
@@ -10575,13 +10575,13 @@ Con estos validadores, alguien que intente mandar 600,000 cupos o una fecha para
 
 ---
 
-**我说：**
+**I Said：**
 
 We, no jala el jwt. Cuando salgo de la app con mi cuenta iniciada y vuelvo a entrar, no inicia sesion automaticamente
 
 ---
 
-**DeepSeek说：**
+**DeepSeek said：**
 
 ¡Ah, tienes toda la razón! Ese bug fue mi culpa. En la limpieza que hicimos del `UserViewModel`, **quité la llamada a `CheckConnected()` del constructor** (porque llamar a navegación desde el constructor suele causar crasheos) pero olvidé decirte dónde ponerla de nuevo. 🤦‍♂️
 
@@ -10692,7 +10692,7 @@ Con estos cambios, al abrir la app, el `OnAppearing` del Login dispara la revisi
 
 ---
 
-**我说：**
+**I Said：**
 
 El validator de agregarAsesoria está mal, quiero una validacion de las horas, ya que me permite registrar una asesoria de 1 dia antes de hoy con hora de 7:00.
 using AsesoriasCore.DTOs;
@@ -10736,7 +10736,7 @@ namespace AsesoriasCore.Validators
 
 ---
 
-**DeepSeek说：**
+**DeepSeek said：**
 
 ¡Tienes toda la razón! Ese es un bug clásico de validación. El problema es que estás validando la **Fecha** y la **Hora** de forma independiente:
 
@@ -10818,13 +10818,13 @@ Con esto, si intentan poner hoy a las 7:00 AM y ya son las 3:00 PM, FluentValida
 
 ---
 
-**我说：**
+**I Said：**
 
 Porque cuando agrego una asesoria o la edito o la elimino, se tarda en reflejarse un buen tiempo? y tengo que cambiar de vista y volver a entrar a misasesorias.xaml para ver los cambios.
 
 ---
 
-**DeepSeek说：**
+**DeepSeek said：**
 
 ¡Ese es un bug clásico de concurrencia y estado! 🕵️‍♂️
 
@@ -10996,13 +10996,13 @@ Con estos cambios, en el instante en que elimines o edites una asesoría, el `Is
 
 ---
 
-**我说：**
+**I Said：**
 
 Y cómo pasa una asesoria de publicada a realizada?
 
 ---
 
-**DeepSeek说：**
+**DeepSeek said：**
 
 ¡Excelente pregunta! 🕵️‍♂️
 
@@ -11103,7 +11103,7 @@ Con estos pequeños cambios, el tutor ya podrá dar por concluida su asesoría d
 
 ---
 
-**我说：**
+**I Said：**
 
 using System;
 using System.Collections.Generic;
@@ -11253,7 +11253,7 @@ namespace Asesorias.Maui.Converters
 
 ---
 
-**DeepSeek说：**
+**DeepSeek said：**
 
 ¡Tranquilo! Son errores normales al momento de compilar en Release para Android. Vamos a solucionar todo paso a paso. 🛠️
 
