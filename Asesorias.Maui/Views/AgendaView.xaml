@@ -4,6 +4,7 @@
              xmlns:vm="clr-namespace:Asesorias.Maui.ViewModels"
              xmlns:converters="clr-namespace:Asesorias.Maui.Converters"
              x:Class="Asesorias.Maui.Views.AgendaView"
+             xmlns:dto="clr-namespace:AsesoriasCore.DTOs;assembly=AsesoriasCore"
              x:Name="AgendaPage"
              Title="AgendaView"
              Shell.NavBarIsVisible="False"
@@ -117,7 +118,7 @@
                 </CollectionView.EmptyView>
 
                 <CollectionView.ItemTemplate>
-                    <DataTemplate x:DataType="x:Object">
+                    <DataTemplate x:DataType="dto:InscripcionDTO">
                         <Border StrokeThickness="1" Stroke="#2C4870"
                                 StrokeShape="RoundRectangle 22"
                                 Padding="0" Margin="0,0,0,14">

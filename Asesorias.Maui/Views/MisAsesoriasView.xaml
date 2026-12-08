@@ -24,6 +24,10 @@
         <Color x:Key="DangerBg">#3A1F2B</Color>
         <Color x:Key="DangerStroke">#7A3B4A</Color>
         <Color x:Key="DangerText">#F2B8C2</Color>
+        <!-- Nuevos colores para el estado Realizada -->
+        <Color x:Key="SuccessBg">#1E4D3A</Color>
+        <Color x:Key="SuccessStroke">#2E7D6E</Color>
+        <Color x:Key="SuccessText">#A3D9C4</Color>
 
         <Style x:Key="IconPath" TargetType="Path">
             <Setter Property="Stroke" Value="{StaticResource Silver}" />
@@ -68,6 +72,12 @@
             <Setter Property="FontAttributes" Value="Bold" />
         </Style>
 
+        <Style x:Key="BtnSuccess" TargetType="Button">
+            <Setter Property="BackgroundColor" Value="{StaticResource SuccessStroke}" />
+            <Setter Property="TextColor" Value="White" />
+            <Setter Property="FontAttributes" Value="Bold" />
+        </Style>
+
         <Style x:Key="BtnAceptarBlue" TargetType="Button" BasedOn="{StaticResource BtnPrimary}">
             <Setter Property="FontSize" Value="11" />
             <Setter Property="HeightRequest" Value="32" />
@@ -104,7 +114,6 @@
                  InputTransparent="True" />
 
         <Grid RowDefinitions="Auto,*,Auto">
-
             <Grid Grid.Row="0" ColumnDefinitions="Auto,*" Margin="16,24,16,16">
                 <Button IsEnabled="{Binding IsNotBusy}" Text="Nueva +" Command="{Binding NuevoCommand}" Style="{StaticResource BtnPrimary}" CornerRadius="14" HeightRequest="40" Padding="16,0" HorizontalOptions="Start" VerticalOptions="Center" />
 
@@ -125,16 +134,18 @@
                 </Border>
             </Grid>
 
-            <!-- LISTA DE ASESORÍAS -->
             <CollectionView Grid.Row="1" Margin="16,0,16,0" ItemsSource="{Binding MisAsesorias}">
                 <CollectionView.ItemTemplate>
                     <DataTemplate x:DataType="x:Object">
                         <Border Style="{StaticResource CardBlue}">
 
-                            <!-- 1. Feedback visual: Tarjeta atenuada si está cancelada -->
+                            <!-- Feedback Visual Global: Cancelada y Realizada -->
                             <Border.Triggers>
                                 <DataTrigger TargetType="Border" Binding="{Binding Estado}" Value="Cancelada">
                                     <Setter Property="Opacity" Value="0.6" />
+                                </DataTrigger>
+                                <DataTrigger TargetType="Border" Binding="{Binding Estado}" Value="Realizada">
+                                    <Setter Property="Opacity" Value="0.7" />
                                 </DataTrigger>
                             </Border.Triggers>
 
@@ -164,7 +175,7 @@
                                     </HorizontalStackLayout>
                                 </HorizontalStackLayout>
 
-                                <!-- 2. Badge de Cancelada -->
+                                <!-- Badge de Cancelada -->
                                 <Border Grid.Row="0" Grid.Column="1" 
                                         IsVisible="{Binding Estado, Converter={StaticResource StringEqualsConverter}, ConverterParameter='Cancelada'}"
                                         BackgroundColor="{StaticResource DangerBg}" 
@@ -178,18 +189,35 @@
                                     <Label Text="Cancelada" TextColor="{StaticResource DangerText}" FontSize="11" FontAttributes="Bold" />
                                 </Border>
 
+                                <!-- Badge de Realizada -->
+                                <Border Grid.Row="0" Grid.Column="1" 
+                                        IsVisible="{Binding Estado, Converter={StaticResource StringEqualsConverter}, ConverterParameter='Realizada'}"
+                                        BackgroundColor="{StaticResource SuccessBg}" 
+                                        Stroke="{StaticResource SuccessStroke}" 
+                                        StrokeThickness="1" 
+                                        StrokeShape="RoundRectangle 8" 
+                                        Padding="8,4" 
+                                        HorizontalOptions="End" 
+                                        VerticalOptions="Start"
+                                        Margin="0,0,0,4">
+                                    <Label Text="Realizada" TextColor="{StaticResource SuccessText}" FontSize="11" FontAttributes="Bold" />
+                                </Border>
+
                                 <Label Grid.Row="1" Grid.Column="0" Text="{Binding Materia}" FontSize="20" FontAttributes="Bold" TextColor="{StaticResource Ice}" Margin="0,4,0,0"/>
 
-                                <!-- 3. Ocultar alerta de pendientes si está cancelada -->
+                                <!-- Alerta (solo visible si está activa) -->
                                 <Label Grid.Row="2" Grid.Column="0" 
                                        IsVisible="{Binding Estado, Converter={StaticResource StringEqualsConverter}, ConverterParameter='Activa'}"
                                        Text="{Binding ., Converter={StaticResource SolicitudesPendientesConverter}}" 
                                        FontSize="12" TextColor="{StaticResource Sky}" FontAttributes="Bold" />
 
-                                <!-- 4. Ocultar Botones si está cancelada -->
+                                <!-- Botones (Ocultos si está Cancelada o Realizada) -->
                                 <VerticalStackLayout Grid.Row="0" Grid.RowSpan="3" Grid.Column="1" Spacing="8" VerticalOptions="Center">
                                     <VerticalStackLayout.Triggers>
                                         <DataTrigger TargetType="VerticalStackLayout" Binding="{Binding Estado}" Value="Cancelada">
+                                            <Setter Property="IsVisible" Value="False" />
+                                        </DataTrigger>
+                                        <DataTrigger TargetType="VerticalStackLayout" Binding="{Binding Estado}" Value="Realizada">
                                             <Setter Property="IsVisible" Value="False" />
                                         </DataTrigger>
                                     </VerticalStackLayout.Triggers>
@@ -280,7 +308,7 @@
                 </BoxView.GestureRecognizers>
             </BoxView>
 
-            <Border VerticalOptions="Center" HorizontalOptions="Fill" MaximumHeightRequest="600" Margin="30,0" Stroke="{StaticResource Ocean}" StrokeThickness="1" StrokeShape="RoundRectangle 24" Padding="24">
+            <Border VerticalOptions="Center" HorizontalOptions="Fill" MaximumHeightRequest="650" Margin="30,0" Stroke="{StaticResource Ocean}" StrokeThickness="1" StrokeShape="RoundRectangle 24" Padding="24">
                 <Border.Background>
                     <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
                         <GradientStop Color="#0E3468" Offset="0" />
@@ -315,20 +343,35 @@
 
                         <Label Text="{Binding AsesoriaSeleccionada.Descripcion}" FontSize="12" TextColor="{StaticResource Silver}" HorizontalTextAlignment="Center" LineHeight="1.2" LineBreakMode="WordWrap" Margin="0,4,0,0" />
 
-                        <!-- ADMINISTRAR ASESORÍA (Se oculta si está cancelada) -->
+                        <!-- ADMINISTRAR ASESORÍA (Oculto si está Cancelada o Realizada) -->
                         <VerticalStackLayout Spacing="10" Margin="0,4,0,0" IsVisible="{Binding IsTutorMode}">
                             <VerticalStackLayout.Triggers>
                                 <DataTrigger TargetType="VerticalStackLayout" Binding="{Binding AsesoriaSeleccionada.Estado}" Value="Cancelada">
+                                    <Setter Property="IsVisible" Value="False" />
+                                </DataTrigger>
+                                <DataTrigger TargetType="VerticalStackLayout" Binding="{Binding AsesoriaSeleccionada.Estado}" Value="Realizada">
                                     <Setter Property="IsVisible" Value="False" />
                                 </DataTrigger>
                             </VerticalStackLayout.Triggers>
 
                             <BoxView HeightRequest="1" Color="{StaticResource Ocean}" />
                             <Label Text="ADMINISTRAR ASESORÍA" FontSize="11" FontAttributes="Bold" CharacterSpacing="3" TextColor="{StaticResource Silver}" />
+
                             <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
                                 <Button IsEnabled="{Binding IsNotBusy}" Text="Editar asesoría" Command="{Binding BindingContext.EditarTutorCommand, Source={x:Reference MisAsesoriasPage}}" CommandParameter="{Binding AsesoriaSeleccionada}" Style="{StaticResource BtnSecondary}" CornerRadius="14" HeightRequest="44" FontSize="13" />
                                 <Button IsEnabled="{Binding IsNotBusy}" Grid.Column="1" Text="Cancelar asesoría" Command="{Binding BindingContext.EliminarTutorCommand, Source={x:Reference MisAsesoriasPage}}" CommandParameter="{Binding AsesoriaSeleccionada}" Style="{StaticResource BtnDanger}" CornerRadius="14" HeightRequest="44" FontSize="13" />
                             </Grid>
+
+                            <!-- BOTÓN MARCAR COMO REALIZADA -->
+                            <Button IsEnabled="{Binding IsNotBusy}" 
+                                    Text="Marcar como realizada" 
+                                    Command="{Binding BindingContext.MarcarRealizadaCommand, Source={x:Reference MisAsesoriasPage}}" 
+                                    CommandParameter="{Binding AsesoriaSeleccionada}" 
+                                    Style="{StaticResource BtnSuccess}" 
+                                    CornerRadius="14" 
+                                    HeightRequest="44" 
+                                    FontSize="13" 
+                                    Margin="0,4,0,0" />
                         </VerticalStackLayout>
 
                         <BoxView HeightRequest="1" Color="{StaticResource Ocean}" />

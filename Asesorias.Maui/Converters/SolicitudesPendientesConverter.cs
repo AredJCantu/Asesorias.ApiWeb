@@ -1,14 +1,11 @@
 ﻿using AsesoriasCore.DTOs;
-using System;
-using System.Collections.Generic;
 using System.Globalization;
-using System.Text;
 
 namespace Asesorias.Maui.Converters
 {
     public class SolicitudesPendientesConverter : IValueConverter
     {
-        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
             if (value is DetallesAsesoriaTutorDTO asesoria)
             {
@@ -18,6 +15,7 @@ namespace Asesorias.Maui.Converters
             }
             return string.Empty;
         }
-        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotImplementedException();
+        public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
+            => throw new NotImplementedException();
     }
 }

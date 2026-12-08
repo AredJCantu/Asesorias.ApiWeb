@@ -45,6 +45,7 @@ namespace Asesorias.Maui.ViewModels
         private int? _idAsesoriaAEditar = null;
 
         // Comandos
+        public ICommand MarcarRealizadaCommand { get; }
         public ICommand LoadCommand { get; }
         public ICommand LoadAgendaCommand { get; }
         public ICommand LoadMisAsesoriasCommand { get; }
@@ -73,6 +74,7 @@ namespace Asesorias.Maui.ViewModels
 
             MateriasDisponibles.AddRange(CatalogoMaterias.Todas);
 
+            MarcarRealizadaCommand = new Command<DetallesAsesoriaTutorDTO>(async (a) => await MarcarComoRealizada(a));
             LoadCommand = new Command(async () => await LoadData());
             LoadAgendaCommand = new Command(async () => await LoadAgenda());
             LoadMisAsesoriasCommand = new Command(async () => await LoadMisAsesorias());
@@ -92,6 +94,41 @@ namespace Asesorias.Maui.ViewModels
             RechazarSolicitudCommand = new Command<AlumnosInscritosDTO>(async (a) => await GestionarSolicitud(a, false));
             PublicarCommand = new Command(async () => await Publicar());
             CancelarCommand = new Command(async () => await Shell.Current.GoToAsync(".."));
+        }
+
+        private async Task MarcarComoRealizada(DetallesAsesoriaTutorDTO asesoria)
+        {
+            if (IsBusy || asesoria == null) return;
+
+            try
+            {
+                bool confirm = await Shell.Current.DisplayAlertAsync(
+                    "Marcar como realizada",
+                    "¿Confirmas que esta asesoría ya se llevó a cabo? Esto rechazará las solicitudes pendientes.",
+                    "Sí", "No");
+
+                if (confirm)
+                {
+                    IsBusy = true;
+
+                    // Llamamos al endpoint de la API
+                    await _asesoriaService.CompletadaAsync(asesoria.Id);
+
+                    IsBusy = false; // Liberamos el candado para que se recargue
+                    await LoadMisAsesorias();
+
+                    IsModalVisible = false; // Cerramos el modal
+                    await Shell.Current.DisplayAlertAsync("Éxito", "La asesoría ha sido marcada como realizada.", "Ok");
+                }
+            }
+            catch (Exception ex)
+            {
+                await Shell.Current.DisplayAlertAsync("Error", ex.Message, "Ok");
+            }
+            finally
+            {
+                IsBusy = false;
+            }
         }
 
         private async Task GetUsername()

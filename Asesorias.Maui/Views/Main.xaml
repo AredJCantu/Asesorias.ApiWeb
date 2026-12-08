@@ -4,6 +4,7 @@
              xmlns:vm="clr-namespace:Asesorias.Maui.ViewModels"
              xmlns:converters="clr-namespace:Asesorias.Maui.Converters"
              x:Class="Asesorias.Maui.Views.Main"
+             xmlns:dto="clr-namespace:AsesoriasCore.DTOs;assembly=AsesoriasCore"
              x:Name="MainPage"
              Title="Main"
              BackgroundColor="#002251"
@@ -157,7 +158,7 @@
            
             <CollectionView Grid.Row="2" Margin="20,0,20,0" ItemsSource="{Binding AsesoriasFiltradas}">
                 <CollectionView.ItemTemplate>
-                    <DataTemplate x:DataType="x:Object">
+                    <DataTemplate x:DataType="dto:AsesoriaDTO">
                         <Border StrokeThickness="1" Stroke="#2C4870"
                                 StrokeShape="RoundRectangle 22"
                                 Padding="18,16" Margin="0,0,0,14">
